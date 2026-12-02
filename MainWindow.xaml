@@ -1,0 +1,925 @@
+<Window x:Class="SoundcoreControl.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SoundcoreControl.Controls"
+        xmlns:models="clr-namespace:SoundcoreControl.Models"
+        Title="Soundcore Control"
+        Width="1160"
+        Height="790"
+        MinWidth="920"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeepBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT NAVIGATION RAIL -->
+        <Border Grid.Column="0" Background="#0F131B" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,1,0" Padding="16,20">
+            <DockPanel>
+                <!-- Brand Header -->
+                <StackPanel DockPanel.Dock="Top" Margin="6,0,6,22">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="28" Height="28" CornerRadius="9" Background="{StaticResource SoundcoreAccentGradient}" Margin="0,0,10,0">
+                            <TextBlock Text="S" FontWeight="Bold" FontSize="16" Foreground="#06121E"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="soundcore" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="WINDOWS DESKTOP CONTROL" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="38,2,0,0"/>
+                </StackPanel>
+
+                <!-- Bottom Device Quick Pill & Protocol Inspector Toggle -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="8" Height="8" Margin="0,0,7,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="#FFB840"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBluetoothAudioDetected}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource CyanBrightBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsLiveBluetoothConnected}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource MintBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding ConnectionBadgeText}" FontSize="12" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="15,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ToggleButton IsChecked="{Binding IsProtocolDrawerOpen, Mode=TwoWay}" Margin="0,10,0,0" Cursor="Hand">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Bd" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                                        BorderThickness="1" CornerRadius="12" Padding="12,9">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="RFCOMM Inspector" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#122B3F"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Primary Navigation Tabs -->
+                <StackPanel>
+                    <RadioButton Style="{StaticResource NavTabRadio}"
+                                 IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=0}"
+                                 Command="{Binding SwitchNavCommand}" CommandParameter="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⌂" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Home" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavTabRadio}"
+                                 IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=1}"
+                                 Command="{Binding SwitchNavCommand}" CommandParameter="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="≋" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Sound Effects" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavTabRadio}"
+                                 IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=2}"
+                                 Command="{Binding SwitchNavCommand}" CommandParameter="2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="◎" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Controls" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource NavTabRadio}"
+                                 IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=3}"
+                                 Command="{Binding SwitchNavCommand}" CommandParameter="3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚙" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Device &amp; Bluetooth" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- MAIN SCROLLABLE WORKSPACE -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Status Strip -->
+            <Border Grid.Row="0" Padding="26,14,26,10" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="#0D1017">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="18" FontWeight="Bold"/>
+                        <Border Background="#16283B" BorderBrush="#1F4A6E" BorderThickness="1" CornerRadius="8" Padding="8,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ActiveCodecLabel}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}"/>
+                        </Border>
+                        <Border Background="{StaticResource BgSurfaceBrush}" CornerRadius="8" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}">
+                                <Run Text="FW "/>
+                                <Run Text="{Binding ActiveFirmwareVersion, Mode=OneWay}"/>
+                            </TextBlock>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusToast}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="340" TextTrimming="CharacterEllipsis"/>
+                        <Button Content="Scan Bluetooth" Style="{StaticResource SubtlePillButton}"
+                                Command="{Binding ScanBluetoothCommand}" Margin="0,0,8,0"/>
+                        <Button Content="Sync State" Style="{StaticResource SubtlePillButton}"
+                                Command="{Binding SyncStateCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource SubtlePillButton}" Command="{Binding ToggleRingDeviceCommand}">
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Find Device"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRingingDevice}" Value="True">
+                                                <Setter Property="Text" Value="Stop Ringing"/>
+                                                <Setter Property="Foreground" Value="{StaticResource CyanBrightBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- PAGE 0: HOME DASHBOARD -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
+                          Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=0}">
+                <StackPanel MaxWidth="920">
+
+                    <!-- HERO DEVICE CARD -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#161C29" Offset="0"/>
+                                <GradientStop Color="#111520" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <controls:HeadphoneArtwork Grid.Column="0" Height="140" Width="155"
+                                                       FormFactor="{Binding ActiveProfile.FormFactor}"
+                                                       AmbientMode="{Binding AmbientMode}"/>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+                                <TextBlock Text="{Binding ActiveProfile.SeriesName}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource CyanBrush}"/>
+                                <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="26" FontWeight="Bold" Margin="0,2,0,8"/>
+
+                                <!-- Battery Row -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Background="#1B2231" CornerRadius="10" Padding="10,6" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="9" Height="9" Fill="{Binding LeftBattery, Converter={StaticResource BatteryColor}}" Margin="0,0,7,0"/>
+                                            <TextBlock FontSize="12.5" FontWeight="SemiBold">
+                                                <Run Text="{Binding BatterySummaryText, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding AmbientDescriptionText}" FontSize="12.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+
+                                <Border Background="#111927" BorderBrush="#1F344D" BorderThickness="1" CornerRadius="10"
+                                        Padding="10,7" Margin="0,10,0,0">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Connect" Style="{StaticResource SubtlePillButton}"
+                                                Command="{Binding ConnectBluetoothCommand}" Padding="10,4" Margin="8,0,0,0"
+                                                Visibility="{Binding HasDetectedSoundcoreDevice, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding DetectedDeviceBannerText}" FontSize="11.5"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#FFB840"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLiveBluetoothConnected}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource MintBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="190">
+                                <TextBlock Text="Headphone Model" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <ComboBox Style="{StaticResource DarkComboBox}"
+                                          ItemsSource="{Binding DeviceCatalog}"
+                                          SelectedItem="{Binding ActiveProfile, Mode=TwoWay}"
+                                          DisplayMemberPath="DisplayName"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- AMBIENT SOUND CONTROL CARD -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <TextBlock Text="Ambient Sound" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Select noise isolation behavior" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- 3-Segment Soundcore Pill -->
+                            <Border Background="#0E121A" CornerRadius="16" Padding="5" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <RadioButton Grid.Column="0" Style="{StaticResource SegmentedPillRadio}"
+                                                 Content="Noise Cancellation"
+                                                 IsChecked="{Binding IsAncActive, Mode=OneWay}"
+                                                 Command="{Binding SetAmbientModeCommand}"
+                                                 CommandParameter="{x:Static models:AmbientSoundMode.NoiseCancellation}"/>
+
+                                    <RadioButton Grid.Column="1" Style="{StaticResource SegmentedPillRadio}"
+                                                 Content="Normal"
+                                                 IsChecked="{Binding IsNormalActive, Mode=OneWay}"
+                                                 Command="{Binding SetAmbientModeCommand}"
+                                                 CommandParameter="{x:Static models:AmbientSoundMode.Normal}"/>
+
+                                    <RadioButton Grid.Column="2" Style="{StaticResource SegmentedPillRadio}"
+                                                 Content="Transparency"
+                                                 IsChecked="{Binding IsTransparencyActive, Mode=OneWay}"
+                                                 Command="{Binding SetAmbientModeCommand}"
+                                                 CommandParameter="{x:Static models:AmbientSoundMode.Transparency}"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- ANC SUB-PANEL -->
+                            <StackPanel Visibility="{Binding IsAncActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
+                                <TextBlock Text="Noise Cancellation Mode" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="5" Margin="0,0,0,14">
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Adaptive"
+                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Adaptive}"
+                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Adaptive}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Manual"
+                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Manual}"
+                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Manual}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Transport"
+                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Transport}"
+                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Transport}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Indoor"
+                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Indoor}"
+                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Indoor}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Outdoor"
+                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Outdoor}"
+                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Outdoor}"/>
+                                </UniformGrid>
+
+                                <!-- Manual ANC Level Slider -->
+                                <Border Background="#11151F" CornerRadius="12" Padding="14,10" Margin="0,0,0,10"
+                                        Visibility="{Binding IsManualAnc, Converter={StaticResource BoolToVis}}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="Manual ANC Strength" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}">
+                                                <Run Text="Level "/>
+                                                <Run Text="{Binding AncLevel, Mode=OneWay}"/>
+                                                <Run Text=" / 5"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <Slider Grid.Row="1" Style="{StaticResource SoundcoreHorizontalSlider}"
+                                                Minimum="1" Maximum="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                                                Value="{Binding AncLevel, Mode=TwoWay}"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Wind Noise Reduction Toggle -->
+                                <Border Background="#11151F" CornerRadius="12" Padding="14,10"
+                                        Visibility="{Binding ActiveProfile.SupportsWindNoiseReduction, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                                  IsChecked="{Binding WindNoiseReduction, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Wind Noise Reduction" FontSize="13" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Automatically suppresses wind buffeting on outer microphones" FontSize="11.5"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- TRANSPARENCY SUB-PANEL -->
+                            <StackPanel Visibility="{Binding IsTransparencyActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
+                                <UniformGrid Columns="2" Margin="0,0,0,12">
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Fully Transparent"
+                                                 IsChecked="{Binding TransparencySubMode, Converter={StaticResource EqToBool}, ConverterParameter=FullyTransparent}"
+                                                 Command="{Binding SetTransparencySubModeCommand}" CommandParameter="{x:Static models:TransparencySubMode.FullyTransparent}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Vocal Mode"
+                                                 IsChecked="{Binding TransparencySubMode, Converter={StaticResource EqToBool}, ConverterParameter=VocalMode}"
+                                                 Command="{Binding SetTransparencySubModeCommand}" CommandParameter="{x:Static models:TransparencySubMode.VocalMode}"/>
+                                </UniformGrid>
+                                <Border Background="#11151F" CornerRadius="12" Padding="14,10">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="Ambient Pass-Through Level" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource MintBrush}">
+                                                <Run Text="Level "/>
+                                                <Run Text="{Binding TransparencyLevel, Mode=OneWay}"/>
+                                                <Run Text=" / 5"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <Slider Grid.Row="1" Style="{StaticResource SoundcoreHorizontalSlider}"
+                                                Minimum="1" Maximum="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                                                Value="{Binding TransparencyLevel, Mode=TwoWay}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- BOTTOM 2-COLUMN QUICK CARDS: SOUND EFFECTS PREVIEW & QUICK FEATURES -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Sound Effects Preview Card -->
+                        <Border Grid.Column="0" Style="{StaticResource SoundcoreCardStyle}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Content="Open EQ Studio →" Style="{StaticResource SubtlePillButton}"
+                                            Command="{Binding SwitchNavCommand}" CommandParameter="1"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Sound Effects" FontSize="16" FontWeight="Bold"/>
+                                        <TextBlock FontSize="12.5" Foreground="{StaticResource CyanBrightBrush}" Margin="0,2,0,0">
+                                            <Run Text="Active: "/>
+                                            <Run Text="{Binding SelectedPreset.Name, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Border Background="#0E121A" CornerRadius="12" Padding="6" Height="112" Margin="0,4,0,10">
+                                    <controls:EqCurveCanvas x:Name="HomeEqPreviewCanvas" IsReadOnlyPreview="True"
+                                                            BassUp="{Binding BassUpEnabled}"/>
+                                </Border>
+
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                              IsChecked="{Binding BassUpEnabled, Mode=TwoWay}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="BassUp™ Boost" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Real-time low-frequency enhancement" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick Audio & Smart Toggles Card -->
+                        <Border Grid.Column="2" Style="{StaticResource SoundcoreCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Quick Features" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                                <DockPanel Margin="0,0,0,14">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                              IsChecked="{Binding WearDetection, Mode=TwoWay}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Wearing Detection" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Auto-pause when removed" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,14">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                              IsChecked="{Binding GamingMode, Mode=TwoWay}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Gaming Mode" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Ultra-low audio latency" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Button Content="Customize Touch Controls" Style="{StaticResource SubtlePillButton}"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{Binding SwitchNavCommand}" CommandParameter="2"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- PAGE 1: SOUND EFFECTS & 8-BAND EQ STUDIO -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
+                          Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=1}">
+                <StackPanel MaxWidth="920">
+
+                    <!-- INTERACTIVE EQ CURVE + SLIDERS -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,14">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Reset Flat" Style="{StaticResource SubtlePillButton}"
+                                            Command="{Binding ResetEqFlatCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="Delete Custom" Style="{StaticResource SubtlePillButton}"
+                                            Command="{Binding DeleteCustomPresetCommand}"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="8-Band Equalizer Studio" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="Drag points directly on the curve or fine-tune each frequency band (-6 dB to +6 dB)"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <controls:EqCurveCanvas x:Name="StudioEqCanvas" Height="210" Margin="0,0,0,16"
+                                                    BassUp="{Binding BassUpEnabled}"/>
+
+                            <!-- Synchronized 8 Vertical Sliders -->
+                            <ItemsControl ItemsSource="{Binding EqBands}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="8"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel HorizontalAlignment="Center" Margin="2,0">
+                                            <TextBlock Text="{Binding GainText}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource CyanBrightBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                            <Slider Style="{StaticResource EqVerticalSlider}"
+                                                    Value="{Binding GainDb, Mode=TwoWay}"/>
+                                            <TextBlock Text="{Binding FrequencyLabel}" FontSize="11" FontWeight="Medium"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Save Custom EQ Bar -->
+                            <Border Background="#10141E" CornerRadius="12" Padding="12" Margin="0,16,0,0" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding NewCustomPresetName, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="#181F2D" Foreground="{StaticResource TextPrimaryBrush}"
+                                             BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                             Padding="10,7" FontSize="12.5" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                                    <Button Grid.Column="1" Content="Save as Custom EQ" Style="{StaticResource CyanPillButton}"
+                                            Command="{Binding SaveCustomPresetCommand}"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- SPATIAL AUDIO & BASSUP ROW -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="3D Spatial Audio" FontSize="15" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="3">
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,6,0" Content="Off"
+                                                 IsChecked="{Binding SpatialAudio, Converter={StaticResource EqToBool}, ConverterParameter=Off}"
+                                                 Command="{Binding SetSpatialAudioCommand}" CommandParameter="{x:Static models:SpatialAudioMode.Off}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,6,0" Content="Music"
+                                                 IsChecked="{Binding SpatialAudio, Converter={StaticResource EqToBool}, ConverterParameter=Music}"
+                                                 Command="{Binding SetSpatialAudioCommand}" CommandParameter="{x:Static models:SpatialAudioMode.Music}"/>
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Movie"
+                                                 IsChecked="{Binding SpatialAudio, Converter={StaticResource EqToBool}, ConverterParameter=Movie}"
+                                                 Command="{Binding SetSpatialAudioCommand}" CommandParameter="{x:Static models:SpatialAudioMode.Movie}"/>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <DockPanel Grid.Column="2" VerticalAlignment="Center">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                          IsChecked="{Binding BassUpEnabled, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="BassUp™ Dynamic Boost" FontSize="15" FontWeight="Bold"/>
+                                    <TextBlock Text="Adds +3 dB punch at 100Hz and +1.5 dB warmth at 200Hz"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- SOUNDCORE EQ PRESET GALLERY -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Soundcore Presets &amp; Custom Profiles" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding EqPresets}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Margin="0,0,8,8" Cursor="Hand"
+                                                Command="{Binding DataContext.SelectPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Chip" Background="{StaticResource BgSurfaceBrush}"
+                                                            BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                                            CornerRadius="12" Padding="14,9">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                            <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                        <ControlTemplate.Triggers>
+                                                        <DataTrigger Value="True">
+                                                            <DataTrigger.Binding>
+                                                                <MultiBinding Converter="{StaticResource PresetActive}">
+                                                                    <Binding/>
+                                                                    <Binding Path="DataContext.SelectedPreset" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                                </MultiBinding>
+                                                            </DataTrigger.Binding>
+                                                            <Setter TargetName="Chip" Property="Background" Value="#122B3F"/>
+                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Chip" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- PAGE 2: TOUCH & BUTTON CONTROLS -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
+                          Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=2}">
+                <StackPanel MaxWidth="920">
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,18">
+                                <Button DockPanel.Dock="Right" Content="Apply to Headphones" Style="{StaticResource CyanPillButton}"
+                                        Command="{Binding ApplyTouchControlsCommand}" VerticalAlignment="Center"/>
+                                <StackPanel>
+                                    <TextBlock Text="Touch &amp; Button Customization" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="Configure Left &amp; Right earcup/earbud gesture actions" FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- LEFT EAR -->
+                                <Border Grid.Column="0" Background="#10141E" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="LEFT (L)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}" Margin="0,0,0,14"/>
+
+                                        <TextBlock Text="Single Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.LeftSingleTap, Mode=TwoWay}" Margin="0,0,0,12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Text="Double Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.LeftDoubleTap, Mode=TwoWay}" Margin="0,0,0,12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Text="Touch &amp; Hold (2s)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.LeftHold2s, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- RIGHT EAR -->
+                                <Border Grid.Column="2" Background="#10141E" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="RIGHT (R)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}" Margin="0,0,0,14"/>
+
+                                        <TextBlock Text="Single Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.RightSingleTap, Mode=TwoWay}" Margin="0,0,0,12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Text="Double Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.RightDoubleTap, Mode=TwoWay}" Margin="0,0,0,12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Text="Touch &amp; Hold (2s)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
+                                                  SelectedItem="{Binding TouchGestures.RightHold2s, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- FEEDBACK & PROMPTS -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Audio Prompts &amp; Feedback" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                            <DockPanel Margin="0,0,0,14">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}" IsChecked="{Binding TouchTone, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Touch Tone" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Play subtle confirmation chime on button/touch press" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}" IsChecked="{Binding VoicePrompt, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Voice Prompt" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Announce Noise Cancellation, Transparency, and battery alerts" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- PAGE 3: DEVICE & BLUETOOTH SETTINGS -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
+                          Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=3}">
+                <StackPanel MaxWidth="920">
+
+                    <!-- WINDOWS BLUETOOTH RFCOMM CONNECTION -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,14">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Scan Paired Devices" Style="{StaticResource SubtlePillButton}"
+                                            Command="{Binding ScanBluetoothCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="Connect RFCOMM" Style="{StaticResource CyanPillButton}"
+                                            Command="{Binding ConnectBluetoothCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="Disconnect" Style="{StaticResource SubtlePillButton}"
+                                            Command="{Binding DisconnectBluetoothCommand}"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Windows Bluetooth Connection" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="Connect directly to paired Soundcore headphones over native Win32 Bluetooth RFCOMM/SPP"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <ListBox ItemsSource="{Binding DiscoveredDevices}"
+                                     SelectedItem="{Binding SelectedBluetoothDevice, Mode=TwoWay}"
+                                     Background="#0E121A" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                     MaxHeight="190" Padding="4">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                        <Setter Property="Padding" Value="12,9"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="{TemplateBinding Padding}" Margin="2">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#143148"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding StatusLabel}" FontSize="11.5"
+                                                       Foreground="{StaticResource CyanBrightBrush}" VerticalAlignment="Center"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding FormattedAddress}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- MULTIPOINT DUAL CONNECTIONS -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="Dual Connections (Multipoint)" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding PairedHostDevices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#10141E" CornerRadius="12" Padding="14,10" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" Background="#133349" CornerRadius="8" Padding="8,4"
+                                                        Visibility="{Binding IsActiveAudio, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Active Audio" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource CyanBrightBrush}"/>
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding DeviceName}" FontSize="13.5" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding DeviceType}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- POWER, SAFE VOLUME & TRAY -->
+                    <Border Style="{StaticResource SoundcoreCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Device Preferences" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                            <DockPanel Margin="0,0,0,16">
+                                <ComboBox DockPanel.Dock="Right" Width="130" Style="{StaticResource DarkComboBox}"
+                                          ItemsSource="{Binding AutoPowerOffOptions}"
+                                          SelectedItem="{Binding AutoPowerOffMinutes, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource PowerOffLabel}}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <StackPanel>
+                                    <TextBlock Text="Auto Power Off" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Turn off headphones automatically when idle" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <DockPanel Margin="0,0,0,10">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                          IsChecked="{Binding SafeVolumeEnabled, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Safe Volume Limiter" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}">
+                                        <Run Text="Cap maximum output at "/>
+                                        <Run Text="{Binding SafeVolumeLimitDb, Mode=OneWay}"/>
+                                        <Run Text=" dB to protect hearing"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                            <Slider Style="{StaticResource SoundcoreHorizontalSlider}" Minimum="75" Maximum="100"
+                                    IsSnapToTickEnabled="True" TickFrequency="5" Margin="0,0,0,16"
+                                    Value="{Binding SafeVolumeLimitDb, Mode=TwoWay}"
+                                    IsEnabled="{Binding SafeVolumeEnabled}"/>
+
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                          IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Minimize to Windows System Tray" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Keep quick ANC/EQ switcher accessible in the notification area" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- RIGHT COLLAPSIBLE RFCOMM PROTOCOL INSPECTOR DRAWER -->
+        <Border Grid.Column="2" Width="310" Background="#0D1119" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1,0,0,0"
+                Padding="14" Visibility="{Binding IsProtocolDrawerOpen, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Copy" Style="{StaticResource SubtlePillButton}"
+                                Command="{Binding CopyLogsCommand}" Padding="10,4" Margin="0,0,6,0"/>
+                        <Button Content="Clear" Style="{StaticResource SubtlePillButton}"
+                                Command="{Binding ClearLogsCommand}" Padding="10,4"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Protocol Inspector" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text="Live Soundcore 08 EE frames" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <ListBox ItemsSource="{Binding ProtocolLogs}" Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#131924" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                    CornerRadius="10" Padding="9" Margin="0,0,0,7">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Timestamp, StringFormat=HH:mm:ss}"
+                                                   FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock FontSize="11" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}">
+                                            <Run Text="["/>
+                                            <Run Text="{Binding Direction, Mode=OneWay}"/>
+                                            <Run Text="] "/>
+                                            <Run Text="{Binding Summary, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding HexPayload}" FontFamily="Consolas" FontSize="10.5"
+                                               Foreground="#9ED6FF" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Visibility="{Binding HexPayload, Converter={StaticResource StrToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
