@@ -59,11 +59,19 @@ public partial class App : System.Windows.Application
             return 3;
         }
 
-        // 2. Verify EQ packet encoding (0.0 dB => 120)
+        // 2. Verify EQ packet encoding (0.0 dB => 120) + 9-slot Space One & 02 83 DRC
         byte[] eqPacket = SoundcoreProtocol.BuildEqualizerCommand(0x0000, new double[8], bassUp: false);
         if (eqPacket.Length != 20 || eqPacket[5] != 0x02 || eqPacket[6] != 0x81 || eqPacket[11] != 120)
         {
             Console.Error.WriteLine("FAIL: EQ packet encoding mismatch");
+            return 4;
+        }
+        byte[] eqSpaceOne = SoundcoreProtocol.BuildEqualizerCommand(0xFEFE, new double[8], bassUp: false, bandSlotCount: 9);
+        byte[] eqDrc = SoundcoreProtocol.BuildEqualizerWithDrcCommand(0xFEFE, new double[8], bassUp: false, bandSlotCount: 9);
+        if (eqSpaceOne.Length != 21 || eqSpaceOne[9] != 0xFE || eqSpaceOne[10] != 0xFE || eqSpaceOne[19] != 120 ||
+            eqDrc.Length != 30 || eqDrc[6] != 0x83 || eqDrc[28] != 0x78)
+        {
+            Console.Error.WriteLine("FAIL: Space One 9-slot / 02 83 DRC EQ packet mismatch");
             return 4;
         }
 

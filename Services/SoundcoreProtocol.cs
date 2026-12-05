@@ -12,6 +12,7 @@ public sealed record SoundcoreStateSnapshot
     public int? AncLevel { get; init; }
     public TransparencySubMode? TransparencySubMode { get; init; }
     public double[]? EqBandsDb { get; init; }
+    public byte? EqAcknowledgedCommand { get; init; }
     public string? FirmwareVersion { get; init; }
 }
 
@@ -87,10 +88,9 @@ public static class SoundcoreProtocol
             _ => 0x03
         };
 
-        // Space One / Soundcore Custom Transparency uses transByte = 0x01 with level 1..5 in byte 12.
-        byte transByte = mode == AmbientSoundMode.Transparency
-            ? (byte)0x01
-            : (transparencySubMode == TransparencySubMode.VocalMode ? (byte)0x01 : (byte)0x00);
+        // Byte 11 selects the transparency profile (fully transparent or vocal); byte 12
+        // carries its level. Preserve the selected profile when changing the slider.
+        byte transByte = transparencySubMode == TransparencySubMode.VocalMode ? (byte)0x01 : (byte)0x00;
 
         byte customLevel = mode == AmbientSoundMode.Transparency
             ? (byte)Math.Clamp(transparencyLevel, 1, 5)
@@ -99,16 +99,18 @@ public static class SoundcoreProtocol
         return BuildPacket(0x06, 0x81, modeByte, ancSettingByte, transByte, customLevel);
     }
 
-    public static byte[] BuildEqualizerCommand(ushort presetId, double[] bandsDb, bool bassUp)
+    public static byte[] BuildEqualizerCommand(ushort presetId, double[] bandsDb, bool bassUp, int bandSlotCount = 8)
     {
-        // Standard 8-band Soundcore mono EQ encoding: 120 = 0.0 dB, step = 0.1 dB (range 60..180 for -6.0..+6.0 dB)
-        var payload = new byte[10];
+        // Soundcore EQ encoding: 120 (0x78) = 0.0 dB, step = 0.1 dB (range 60..180 for -6.0..+6.0 dB).
+        // Space One (A3035) carries 9 slots in its 01 01 state packet (8 audible bands + 0x78 padding).
+        int slots = Math.Clamp(bandSlotCount, 8, 10);
+        var payload = new byte[2 + slots];
         payload[0] = (byte)(presetId & 0xFF);
         payload[1] = (byte)((presetId >> 8) & 0xFF);
 
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < slots; i++)
         {
-            double db = i < bandsDb.Length ? bandsDb[i] : 0.0;
+            double db = i < 8 && i < bandsDb.Length ? bandsDb[i] : 0.0;
             if (bassUp && i <= 1)
             {
                 db = Math.Clamp(db + (i == 0 ? 3.0 : 1.5), -6.0, 6.0);
@@ -117,6 +119,73 @@ public static class SoundcoreProtocol
         }
 
         return BuildPacket(0x02, 0x81, payload);
+    }
+
+    public static byte[] BuildEqualizerWithDrcCommand(ushort presetId, double[] bandsDb, bool bassUp, int bandSlotCount = 8)
+    {
+        int slots = Math.Clamp(bandSlotCount, 8, 10);
+        var payload = new byte[2 + slots * 2];
+        payload[0] = (byte)(presetId & 0xFF);
+        payload[1] = (byte)((presetId >> 8) & 0xFF);
+
+        for (int i = 0; i < slots; i++)
+        {
+            double db = i < 8 && i < bandsDb.Length ? bandsDb[i] : 0.0;
+            if (bassUp && i <= 1)
+            {
+                db = Math.Clamp(db + (i == 0 ? 3.0 : 1.5), -6.0, 6.0);
+            }
+            byte bandByte = (byte)Math.Clamp(Math.Round(db * 10.0 + 120.0), 60, 180);
+            payload[2 + i] = bandByte;
+            payload[2 + slots + i] = 0x78; // Neutral DRC (120)
+        }
+
+        return BuildPacket(0x02, 0x83, payload);
+    }
+
+    public static byte[] BuildSpaceOneEqualizerCommand(ushort presetId, double[] bandsDb, bool bassUp, bool isCustom)
+    {
+        // Space One's captured EQ command is group 03 / command 87 with a 114-byte
+        // payload: ID, left/right bands, fixed device data, and two interleaved band blocks.
+        byte[] payload = new byte[114];
+        payload[0] = isCustom ? (byte)0xFF : (byte)(presetId & 0xFF);
+        if (!isCustom)
+        {
+            payload[1] = (byte)(presetId >> 8);
+        }
+
+        var encodedBands = new byte[8];
+        for (int i = 0; i < encodedBands.Length; i++)
+        {
+            double db = i < bandsDb.Length ? bandsDb[i] : 0.0;
+            if (bassUp && i <= 1)
+            {
+                db = Math.Clamp(db + (i == 0 ? 3.0 : 1.5), -6.0, 6.0);
+            }
+            encodedBands[i] = (byte)Math.Clamp(Math.Round(db * 10.0 + 120.0), 60, 180);
+        }
+
+        // Left and right channel curves, each followed by a neutral padding band.
+        encodedBands.CopyTo(payload, 4);
+        payload[12] = 0x78;
+        encodedBands.CopyTo(payload, 14);
+        payload[22] = 0x78;
+
+        // Fixed 48-byte device block present in captured Space One EQ packets.
+        byte[] fixedDeviceBlock = Convert.FromHexString(
+            "0001007B7776788C9592963C3C7B7776788C9592963C3C69FA0964017B7776788C9592963C3C7B7776788C9592963C3C");
+        fixedDeviceBlock.CopyTo(payload, 24);
+
+        // The firmware also stores two interleaved copies of each band value.
+        for (int i = 0; i < encodedBands.Length; i++)
+        {
+            payload[72 + i * 2] = encodedBands[i];
+            payload[92 + i * 2] = encodedBands[i];
+        }
+        payload[88] = 0x78;
+        payload[108] = 0x78;
+
+        return BuildPacket(0x03, 0x87, payload);
     }
 
     public static byte[] BuildWindNoiseCommand(bool enabled) =>
@@ -272,19 +341,25 @@ public static class SoundcoreProtocol
             return true;
         }
 
-        // EQ confirmation (02 81 / 02 01)
-        if (group == 0x02 && (cmd == 0x81 || cmd == 0x01))
+        // EQ acknowledgment / confirmation (02 81 / 02 83 / 02 01)
+        if ((group == 0x02 && (cmd == 0x81 || cmd == 0x83 || cmd == 0x01)) ||
+            (group == 0x03 && cmd == 0x87))
         {
+            double[]? parsedBands = null;
             if (frame.Length >= 19)
             {
-                var bands = new double[8];
+                parsedBands = new double[8];
                 for (int i = 0; i < 8; i++)
                 {
-                    bands[i] = Math.Round((frame[11 + i] - 120) / 10.0, 1);
+                    parsedBands[i] = Math.Round((frame[11 + i] - 120) / 10.0, 1);
                 }
-                snapshot = new SoundcoreStateSnapshot { EqBandsDb = bands };
             }
-            description = "EQ Profile Acknowledged";
+            snapshot = new SoundcoreStateSnapshot
+            {
+                EqBandsDb = parsedBands,
+                EqAcknowledgedCommand = cmd
+            };
+            description = $"EQ Profile Acknowledged (02 {cmd:X2} OK)";
             return true;
         }
 

@@ -52,6 +52,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly WindowsBluetoothService _bluetoothService = new();
     private bool _suppressPresetSync;
+    private bool _isCustomCurveActive;
+    private byte? _preferredEqCommand;
+    private CancellationTokenSource? _eqDebounceCts;
+    private CancellationTokenSource? _eqProbeCts;
 
     private SoundcoreDeviceProfile _activeProfile;
     private bool _hasManualProfileSelection;
@@ -421,6 +425,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref _selectedPreset, value))
             {
+                _isCustomCurveActive = value.IsCustom;
+                _eqDebounceCts?.Cancel();
+
                 _suppressPresetSync = true;
                 for (int i = 0; i < 8; i++)
                 {
@@ -775,15 +782,42 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (_suppressPresetSync) return;
 
-        // If editing a built-in preset, automatically switch or create an unsaved custom curve view
+        _isCustomCurveActive = true;
         if (SelectedPreset.IsCustom)
         {
             SelectedPreset.BandsDb[bandIndex] = newDb;
         }
 
         EqCurveVisualChanged?.Invoke();
-        SendEqPacket();
-        PersistSettings();
+        ScheduleDebouncedEqSend();
+    }
+
+    private void ScheduleDebouncedEqSend()
+    {
+        _eqDebounceCts?.Cancel();
+        _eqDebounceCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _eqDebounceCts = cts;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(80, cts.Token);
+                if (!cts.Token.IsCancellationRequested)
+                {
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        SendEqPacket();
+                        PersistSettings();
+                    });
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Superseded by newer slider movement.
+            }
+        });
     }
 
     private void SaveCustomPreset()
@@ -820,6 +854,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void ResetEqToFlat()
     {
+        _eqDebounceCts?.Cancel();
+        _isCustomCurveActive = true;
+
         _suppressPresetSync = true;
         foreach (var band in EqBands)
         {
@@ -965,8 +1002,79 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void SendEqPacket()
     {
         bool bassUp = ActiveProfile.SupportsBassUp && BassUpEnabled;
-        var pkt = SoundcoreProtocol.BuildEqualizerCommand(SelectedPreset.ProtocolPresetId, CurrentBandValues, bassUp);
-        _ = _bluetoothService.SendPacketAsync(pkt, $"EQ -> {SelectedPreset.Name}{(bassUp ? " + BassUp" : "")}");
+        int bandSlotCount = ActiveProfile.ModelId == "A3035" ? 9 : 8;
+        ushort presetId = _isCustomCurveActive ? (ushort)0xFEFE : SelectedPreset.ProtocolPresetId;
+        double[] bands = CurrentBandValues;
+        string eqLabel = _isCustomCurveActive && !SelectedPreset.IsCustom
+            ? "Custom (Edited)"
+            : SelectedPreset.Name;
+        string summary = $"EQ -> {eqLabel}{(bassUp ? " + BassUp" : "")} [0x{presetId:X4}]";
+
+        if (ActiveProfile.ModelId == "A3035")
+        {
+            bool isCustom = _isCustomCurveActive || SelectedPreset.IsCustom;
+            byte[] spaceOnePacket = SoundcoreProtocol.BuildSpaceOneEqualizerCommand(
+                SelectedPreset.ProtocolPresetId,
+                bands,
+                bassUp,
+                isCustom);
+            string spaceOneSummary = $"EQ -> {eqLabel}{(bassUp ? " + BassUp" : "")} [{(isCustom ? "Custom" : $"0x{SelectedPreset.ProtocolPresetId:X4}")}] (03 87 Space One)";
+            _ = _bluetoothService.SendPacketAsync(spaceOnePacket, spaceOneSummary);
+            return;
+        }
+
+        if (_preferredEqCommand == 0x83)
+        {
+            var drcPkt = SoundcoreProtocol.BuildEqualizerWithDrcCommand(presetId, bands, bassUp, bandSlotCount);
+            _ = _bluetoothService.SendPacketAsync(drcPkt, $"{summary} (02 83 DRC)");
+            return;
+        }
+        if (_preferredEqCommand == 0x81)
+        {
+            var eqPkt = SoundcoreProtocol.BuildEqualizerCommand(presetId, bands, bassUp, bandSlotCount);
+            _ = _bluetoothService.SendPacketAsync(eqPkt, summary);
+            return;
+        }
+
+        // Space One/A3035 needs a ninth neutral slot after its eight audible EQ bands.
+        // Keep the fallback probe at the same profile-specific slot count.
+        var firstPkt = SoundcoreProtocol.BuildEqualizerWithDrcCommand(presetId, bands, bassUp, bandSlotCount);
+        _ = _bluetoothService.SendPacketAsync(firstPkt, $"{summary} (02 83 {bandSlotCount}-slot DRC)");
+
+        if (IsLiveBluetoothConnected)
+        {
+            _eqProbeCts?.Cancel();
+            _eqProbeCts?.Dispose();
+            var probeCts = new CancellationTokenSource();
+            _eqProbeCts = probeCts;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    byte[][] fallbacks =
+                    [
+                        SoundcoreProtocol.BuildEqualizerCommand(presetId, bands, bassUp, bandSlotCount)
+                    ];
+                    string[] labels =
+                    [
+                        $"{summary} (02 81 {bandSlotCount}-slot)"
+                    ];
+
+                    for (int i = 0; i < fallbacks.Length; i++)
+                    {
+                        await Task.Delay(250, probeCts.Token);
+                        if (probeCts.Token.IsCancellationRequested || _preferredEqCommand is not null || !IsLiveBluetoothConnected)
+                            return;
+                        await _bluetoothService.SendPacketAsync(fallbacks[i], labels[i]);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    // Superseded or already acknowledged.
+                }
+            });
+        }
     }
 
     private void OnPacketLogged(ProtocolLogEntry entry)
@@ -1013,6 +1121,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(IsNormalActive));
                 OnPropertyChanged(nameof(IsTransparencyActive));
                 OnPropertyChanged(nameof(AmbientDescriptionText));
+            }
+            if (snapshot.EqAcknowledgedCommand.HasValue)
+            {
+                _preferredEqCommand = snapshot.EqAcknowledgedCommand.Value;
+                _eqProbeCts?.Cancel();
             }
             if (snapshot.EqBandsDb is { Length: 8 })
             {
@@ -1084,6 +1197,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _eqDebounceCts?.Cancel();
+        _eqDebounceCts?.Dispose();
+        _eqProbeCts?.Cancel();
+        _eqProbeCts?.Dispose();
         _bluetoothService.Dispose();
     }
 }
