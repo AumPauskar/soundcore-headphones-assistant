@@ -100,7 +100,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                          ?? SoundcoreDeviceProfile.Catalog[0];
 
         _ambientMode = saved.AmbientMode;
-        _ancSubMode = saved.AncSubMode;
+        _ancSubMode = saved.AncSubMode == AncSubMode.Manual ? AncSubMode.Manual : AncSubMode.Adaptive;
         _ancLevel = Math.Clamp(saved.AncLevel, 1, 5);
         _transparencySubMode = saved.TransparencySubMode;
         _transparencyLevel = Math.Clamp(saved.TransparencyLevel, 1, 5);

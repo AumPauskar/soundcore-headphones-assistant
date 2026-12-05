@@ -289,22 +289,13 @@
                             <StackPanel Visibility="{Binding IsAncActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
                                 <TextBlock Text="Noise Cancellation Mode" FontSize="12.5" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-                                <UniformGrid Columns="5" Margin="0,0,0,14">
+                                <UniformGrid Columns="2" Margin="0,0,0,14">
                                     <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Adaptive"
                                                  IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Adaptive}"
                                                  Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Adaptive}"/>
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Manual"
+                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Manual"
                                                  IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Manual}"
                                                  Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Manual}"/>
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Transport"
-                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Transport}"
-                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Transport}"/>
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Indoor"
-                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Indoor}"
-                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Indoor}"/>
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Outdoor"
-                                                 IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Outdoor}"
-                                                 Command="{Binding SetAncSubModeCommand}" CommandParameter="{x:Static models:AncSubMode.Outdoor}"/>
                                 </UniformGrid>
 
                                 <!-- Manual ANC Level Slider -->

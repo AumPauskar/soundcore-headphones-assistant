@@ -73,14 +73,18 @@ public static class SoundcoreProtocol
             _ => 0x02
         };
 
+        // Soundcore manual ANC level on Space One is inverted (1 = max ANC, 5 = min ANC),
+        // so map UI 1..5 (min..max) -> wire 5..1.
+        byte invertedAncLevel = (byte)(6 - Math.Clamp(ancLevel, 1, 5));
+
         byte ancSettingByte = ancSubMode switch
         {
             AncSubMode.Transport => 0x00,
             AncSubMode.Outdoor => 0x01,
             AncSubMode.Indoor => 0x02,
-            AncSubMode.Manual => (byte)Math.Clamp(ancLevel, 1, 5),
+            AncSubMode.Manual => invertedAncLevel,
             AncSubMode.Adaptive => 0x03,
-            _ => 0x00
+            _ => 0x03
         };
 
         // Space One / Soundcore Custom Transparency uses transByte = 0x01 with level 1..5 in byte 12.
@@ -90,7 +94,7 @@ public static class SoundcoreProtocol
 
         byte customLevel = mode == AmbientSoundMode.Transparency
             ? (byte)Math.Clamp(transparencyLevel, 1, 5)
-            : (byte)Math.Clamp(ancLevel, 1, 5);
+            : invertedAncLevel;
 
         return BuildPacket(0x06, 0x81, modeByte, ancSettingByte, transByte, customLevel);
     }
@@ -222,7 +226,7 @@ public static class SoundcoreProtocol
             {
                 AmbientMode = ambientMode,
                 AncSubMode = ancSub,
-                AncLevel = Math.Clamp((int)frame[12], 1, 5),
+                AncLevel = 6 - Math.Clamp((int)frame[12], 1, 5),
                 TransparencySubMode = transSub
             };
             description = $"Ambient State -> {ambientMode} ({ancSub})";

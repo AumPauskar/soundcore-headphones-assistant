@@ -43,6 +43,22 @@ public partial class App : System.Windows.Application
             return 3;
         }
 
+        byte[] manualMin = SoundcoreProtocol.BuildAmbientSoundCommand(
+            AmbientSoundMode.NoiseCancellation,
+            AncSubMode.Manual,
+            1,
+            TransparencySubMode.FullyTransparent);
+        byte[] manualMax = SoundcoreProtocol.BuildAmbientSoundCommand(
+            AmbientSoundMode.NoiseCancellation,
+            AncSubMode.Manual,
+            5,
+            TransparencySubMode.FullyTransparent);
+        if (manualMin[10] != 0x05 || manualMin[12] != 0x05 || manualMax[10] != 0x01 || manualMax[12] != 0x01)
+        {
+            Console.Error.WriteLine("FAIL: Manual ANC inverted level encoding mismatch");
+            return 3;
+        }
+
         // 2. Verify EQ packet encoding (0.0 dB => 120)
         byte[] eqPacket = SoundcoreProtocol.BuildEqualizerCommand(0x0000, new double[8], bassUp: false);
         if (eqPacket.Length != 20 || eqPacket[5] != 0x02 || eqPacket[6] != 0x81 || eqPacket[11] != 120)
