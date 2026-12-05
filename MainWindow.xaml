@@ -108,15 +108,6 @@
                                  IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=2}"
                                  Command="{Binding SwitchNavCommand}" CommandParameter="2">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="◎" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Controls" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </RadioButton>
-
-                    <RadioButton Style="{StaticResource NavTabRadio}"
-                                 IsChecked="{Binding ActiveNavIndex, Converter={StaticResource EqToBool}, ConverterParameter=3}"
-                                 Command="{Binding SwitchNavCommand}" CommandParameter="3">
-                        <StackPanel Orientation="Horizontal">
                             <TextBlock Text="⚙" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Device &amp; Bluetooth" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -355,14 +346,6 @@
 
                             <!-- TRANSPARENCY SUB-PANEL -->
                             <StackPanel Visibility="{Binding IsTransparencyActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
-                                <UniformGrid Columns="2" Margin="0,0,0,12">
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Fully Transparent"
-                                                 IsChecked="{Binding TransparencySubMode, Converter={StaticResource EqToBool}, ConverterParameter=FullyTransparent}"
-                                                 Command="{Binding SetTransparencySubModeCommand}" CommandParameter="{x:Static models:TransparencySubMode.FullyTransparent}"/>
-                                    <RadioButton Style="{StaticResource SubModeChipRadio}" Content="Vocal Mode"
-                                                 IsChecked="{Binding TransparencySubMode, Converter={StaticResource EqToBool}, ConverterParameter=VocalMode}"
-                                                 Command="{Binding SetTransparencySubModeCommand}" CommandParameter="{x:Static models:TransparencySubMode.VocalMode}"/>
-                                </UniformGrid>
                                 <Border Background="#11151F" CornerRadius="12" Padding="14,10">
                                     <Grid>
                                         <Grid.RowDefinitions>
@@ -370,7 +353,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel Margin="0,0,0,4">
-                                            <TextBlock Text="Ambient Pass-Through Level" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Custom Transparency Mode" FontSize="12.5" FontWeight="SemiBold"/>
                                             <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource MintBrush}">
                                                 <Run Text="Level "/>
                                                 <Run Text="{Binding TransparencyLevel, Mode=OneWay}"/>
@@ -414,7 +397,7 @@
                                                             BassUp="{Binding BassUpEnabled}"/>
                                 </Border>
 
-                                <DockPanel>
+                                <DockPanel Visibility="{Binding ActiveProfile.SupportsBassUp, Converter={StaticResource BoolToVis}}">
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
                                               IsChecked="{Binding BassUpEnabled, Mode=TwoWay}"/>
                                     <StackPanel VerticalAlignment="Center">
@@ -425,11 +408,12 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Quick Audio & Smart Toggles Card -->
+                        <!-- Controls Card (replaces Quick Features) -->
                         <Border Grid.Column="2" Style="{StaticResource SoundcoreCardStyle}">
                             <StackPanel>
-                                <TextBlock Text="Quick Features" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+                                <TextBlock Text="Controls" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
 
+                                <!-- Wearing Detection -->
                                 <DockPanel Margin="0,0,0,14">
                                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
                                               IsChecked="{Binding WearDetection, Mode=TwoWay}"/>
@@ -439,18 +423,32 @@
                                     </StackPanel>
                                 </DockPanel>
 
-                                <DockPanel Margin="0,0,0,14">
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
-                                              IsChecked="{Binding GamingMode, Mode=TwoWay}"/>
+                                <!-- Press Once: Cycle ANC / Normal / Transparency -->
+                                <Border Background="#11151F" CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="Gaming Mode" FontSize="13" FontWeight="SemiBold"/>
-                                        <TextBlock Text="Ultra-low audio latency" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Press Once" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Cycle between selected ambient modes" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,9"/>
+                                        <WrapPanel>
+                                            <CheckBox Style="{StaticResource SoundcoreCheckBox}" Content="ANC"
+                                                      IsChecked="{Binding PressOnceCycleAnc, Mode=TwoWay}" Margin="0,0,14,4"/>
+                                            <CheckBox Style="{StaticResource SoundcoreCheckBox}" Content="Normal"
+                                                      IsChecked="{Binding PressOnceCycleNormal, Mode=TwoWay}" Margin="0,0,14,4"/>
+                                            <CheckBox Style="{StaticResource SoundcoreCheckBox}" Content="Transparency"
+                                                      IsChecked="{Binding PressOnceCycleTransparency, Mode=TwoWay}" Margin="0,0,0,4"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Press Twice: BassUp On/Off -->
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
+                                              IsChecked="{Binding PressTwiceBassUp, Mode=TwoWay}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Press Twice" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="BassUp On / Off" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </DockPanel>
-
-                                <Button Content="Customize Touch Controls" Style="{StaticResource SubtlePillButton}"
-                                        HorizontalAlignment="Stretch"
-                                        Command="{Binding SwitchNavCommand}" CommandParameter="2"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -522,7 +520,8 @@
                     </Border>
 
                     <!-- SPATIAL AUDIO & BASSUP ROW -->
-                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18"
+                            Visibility="{Binding ShowSpatialOrBassUpCard, Converter={StaticResource BoolToVis}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -530,7 +529,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
+                            <StackPanel Grid.Column="0" Visibility="{Binding ActiveProfile.SupportsSpatialAudio, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="3D Spatial Audio" FontSize="15" FontWeight="Bold" Margin="0,0,0,10"/>
                                 <UniformGrid Columns="3">
                                     <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,6,0" Content="Off"
@@ -545,7 +544,8 @@
                                 </UniformGrid>
                             </StackPanel>
 
-                            <DockPanel Grid.Column="2" VerticalAlignment="Center">
+                            <DockPanel Grid.Column="2" VerticalAlignment="Center"
+                                       Visibility="{Binding ActiveProfile.SupportsBassUp, Converter={StaticResource BoolToVis}}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
                                           IsChecked="{Binding BassUpEnabled, Mode=TwoWay}"/>
                                 <StackPanel>
@@ -608,134 +608,9 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- PAGE 2: TOUCH & BUTTON CONTROLS -->
+            <!-- PAGE 2: DEVICE & BLUETOOTH SETTINGS -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
                           Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=2}">
-                <StackPanel MaxWidth="920">
-                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,18">
-                                <Button DockPanel.Dock="Right" Content="Apply to Headphones" Style="{StaticResource CyanPillButton}"
-                                        Command="{Binding ApplyTouchControlsCommand}" VerticalAlignment="Center"/>
-                                <StackPanel>
-                                    <TextBlock Text="Touch &amp; Button Customization" FontSize="18" FontWeight="Bold"/>
-                                    <TextBlock Text="Configure Left &amp; Right earcup/earbud gesture actions" FontSize="12"
-                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
-                                </StackPanel>
-                            </DockPanel>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="20"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- LEFT EAR -->
-                                <Border Grid.Column="0" Background="#10141E" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="16">
-                                    <StackPanel>
-                                        <TextBlock Text="LEFT (L)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}" Margin="0,0,0,14"/>
-
-                                        <TextBlock Text="Single Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.LeftSingleTap, Mode=TwoWay}" Margin="0,0,0,12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-
-                                        <TextBlock Text="Double Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.LeftDoubleTap, Mode=TwoWay}" Margin="0,0,0,12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-
-                                        <TextBlock Text="Touch &amp; Hold (2s)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.LeftHold2s, Mode=TwoWay}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- RIGHT EAR -->
-                                <Border Grid.Column="2" Background="#10141E" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="16">
-                                    <StackPanel>
-                                        <TextBlock Text="RIGHT (R)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}" Margin="0,0,0,14"/>
-
-                                        <TextBlock Text="Single Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.RightSingleTap, Mode=TwoWay}" Margin="0,0,0,12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-
-                                        <TextBlock Text="Double Tap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.RightDoubleTap, Mode=TwoWay}" Margin="0,0,0,12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-
-                                        <TextBlock Text="Touch &amp; Hold (2s)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
-                                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableGestureActions}"
-                                                  SelectedItem="{Binding TouchGestures.RightHold2s, Mode=TwoWay}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Converter={StaticResource GestureLabel}}"/>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- FEEDBACK & PROMPTS -->
-                    <Border Style="{StaticResource SoundcoreCardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="Audio Prompts &amp; Feedback" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
-
-                            <DockPanel Margin="0,0,0,14">
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}" IsChecked="{Binding TouchTone, Mode=TwoWay}"/>
-                                <StackPanel>
-                                    <TextBlock Text="Touch Tone" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Play subtle confirmation chime on button/touch press" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                            </DockPanel>
-
-                            <DockPanel>
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}" IsChecked="{Binding VoicePrompt, Mode=TwoWay}"/>
-                                <StackPanel>
-                                    <TextBlock Text="Voice Prompt" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Announce Noise Cancellation, Transparency, and battery alerts" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                            </DockPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-
-            <!-- PAGE 3: DEVICE & BLUETOOTH SETTINGS -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,20"
-                          Visibility="{Binding ActiveNavIndex, Converter={StaticResource EqToVis}, ConverterParameter=3}">
                 <StackPanel MaxWidth="920">
 
                     <!-- WINDOWS BLUETOOTH RFCOMM CONNECTION -->

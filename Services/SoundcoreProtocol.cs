@@ -63,7 +63,8 @@ public static class SoundcoreProtocol
         AmbientSoundMode mode,
         AncSubMode ancSubMode,
         int ancLevel,
-        TransparencySubMode transparencySubMode)
+        TransparencySubMode transparencySubMode,
+        int transparencyLevel = 5)
     {
         byte modeByte = mode switch
         {
@@ -82,8 +83,14 @@ public static class SoundcoreProtocol
             _ => 0x00
         };
 
-        byte transByte = transparencySubMode == TransparencySubMode.VocalMode ? (byte)0x01 : (byte)0x00;
-        byte customLevel = (byte)Math.Clamp(ancLevel, 1, 5);
+        // Space One / Soundcore Custom Transparency uses transByte = 0x01 with level 1..5 in byte 12.
+        byte transByte = mode == AmbientSoundMode.Transparency
+            ? (byte)0x01
+            : (transparencySubMode == TransparencySubMode.VocalMode ? (byte)0x01 : (byte)0x00);
+
+        byte customLevel = mode == AmbientSoundMode.Transparency
+            ? (byte)Math.Clamp(transparencyLevel, 1, 5)
+            : (byte)Math.Clamp(ancLevel, 1, 5);
 
         return BuildPacket(0x06, 0x81, modeByte, ancSettingByte, transByte, customLevel);
     }
@@ -138,6 +145,20 @@ public static class SoundcoreProtocol
             (byte)mapping.RightDoubleTap,
             (byte)mapping.RightHold2s);
 
+    public static byte[] BuildNcButtonControlsCommand(
+        bool cycleAnc,
+        bool cycleNormal,
+        bool cycleTransparency,
+        bool pressTwiceBassUp)
+    {
+        byte cycleMask = 0;
+        if (cycleAnc) cycleMask |= 0x01;
+        if (cycleNormal) cycleMask |= 0x02;
+        if (cycleTransparency) cycleMask |= 0x04;
+        byte doublePressAction = pressTwiceBassUp ? (byte)0x01 : (byte)0x00;
+        return BuildPacket(0x04, 0x81, cycleMask, doublePressAction);
+    }
+
     public static bool TryParseInboundPacket(ReadOnlySpan<byte> frame, out SoundcoreStateSnapshot? snapshot, out string description)
     {
         snapshot = null;
@@ -170,9 +191,15 @@ public static class SoundcoreProtocol
             return true;
         }
 
-        // Ambient sound acknowledgment or notification (06 81 or 06 01)
-        if (group == 0x06 && (cmd == 0x81 || cmd == 0x01) && frame.Length >= 13)
+        // Ambient sound acknowledgment (10-byte ACK) or full state notification (13+ bytes)
+        if (group == 0x06 && (cmd == 0x81 || cmd == 0x01))
         {
+            if (frame.Length < 13)
+            {
+                description = "Ambient Sound Acknowledged (OK)";
+                return true;
+            }
+
             var ambientMode = frame[9] switch
             {
                 0x00 => AmbientSoundMode.NoiseCancellation,

@@ -51,7 +51,27 @@ public partial class App : System.Windows.Application
             return 4;
         }
 
-        // 3. Verify inbound packet parsing
+        // 3. Verify inbound packet parsing + Custom Transparency level encoding
+        byte[] transPacket = SoundcoreProtocol.BuildAmbientSoundCommand(
+            AmbientSoundMode.Transparency,
+            AncSubMode.Adaptive,
+            1,
+            TransparencySubMode.VocalMode,
+            transparencyLevel: 4);
+        if (transPacket.Length != 14 || transPacket[9] != 0x01 || transPacket[11] != 0x01 || transPacket[12] != 0x04)
+        {
+            Console.Error.WriteLine("FAIL: Transparency level packet mismatch");
+            return 5;
+        }
+
+        byte[] ack10 = [0x09, 0xFF, 0x00, 0x00, 0x01, 0x06, 0x81, 0x0A, 0x00, 0x9A];
+        if (!SoundcoreProtocol.TryParseInboundPacket(ack10, out _, out var ackDesc) ||
+            !ackDesc.Contains("Acknowledged", StringComparison.Ordinal))
+        {
+            Console.Error.WriteLine("FAIL: 10-byte 06 81 ACK parser mismatch");
+            return 5;
+        }
+
         byte[] inboundBody = [0x09, 0xFF, 0x00, 0x00, 0x01, 0x06, 0x81, 0x0E, 0x00, 0x01, 0x00, 0x01, 0x04];
         byte[] inbound = [.. inboundBody, SoundcoreProtocol.ComputeChecksum(inboundBody)];
         if (!SoundcoreProtocol.TryParseInboundPacket(inbound, out var snap, out _) ||

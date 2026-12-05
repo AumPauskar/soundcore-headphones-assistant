@@ -20,6 +20,10 @@ public sealed class PersistedAppSettings
     public bool GamingMode { get; set; }
     public bool TouchTone { get; set; } = true;
     public bool VoicePrompt { get; set; } = true;
+    public bool PressOnceCycleAnc { get; set; } = true;
+    public bool PressOnceCycleNormal { get; set; } = true;
+    public bool PressOnceCycleTransparency { get; set; } = true;
+    public bool PressTwiceBassUp { get; set; } = true;
     public int AutoPowerOffMinutes { get; set; } = 30;
     public int SafeVolumeLimitDb { get; set; } = 95;
     public bool SafeVolumeEnabled { get; set; }

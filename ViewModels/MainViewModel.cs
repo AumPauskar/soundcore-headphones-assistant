@@ -68,6 +68,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _gamingMode;
     private bool _touchTone;
     private bool _voicePrompt;
+    private bool _pressOnceCycleAnc;
+    private bool _pressOnceCycleNormal;
+    private bool _pressOnceCycleTransparency;
+    private bool _pressTwiceBassUp;
     private int _autoPowerOffMinutes;
     private int _safeVolumeLimitDb;
     private bool _safeVolumeEnabled;
@@ -101,12 +105,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _transparencySubMode = saved.TransparencySubMode;
         _transparencyLevel = Math.Clamp(saved.TransparencyLevel, 1, 5);
         _windNoiseReduction = saved.WindNoiseReduction;
-        _bassUpEnabled = saved.BassUpEnabled;
-        _spatialAudio = saved.SpatialAudio;
-        _wearDetection = saved.WearDetection;
-        _gamingMode = saved.GamingMode;
+        _bassUpEnabled = _activeProfile.SupportsBassUp && saved.BassUpEnabled;
+        _spatialAudio = _activeProfile.SupportsSpatialAudio ? saved.SpatialAudio : SpatialAudioMode.Off;
+        _wearDetection = _activeProfile.SupportsWearDetection && saved.WearDetection;
+        _gamingMode = _activeProfile.SupportsGamingMode && saved.GamingMode;
         _touchTone = saved.TouchTone;
         _voicePrompt = saved.VoicePrompt;
+        _pressOnceCycleAnc = saved.PressOnceCycleAnc;
+        _pressOnceCycleNormal = saved.PressOnceCycleNormal;
+        _pressOnceCycleTransparency = saved.PressOnceCycleTransparency;
+        _pressTwiceBassUp = saved.PressTwiceBassUp;
         _autoPowerOffMinutes = saved.AutoPowerOffMinutes;
         _safeVolumeLimitDb = Math.Clamp(saved.SafeVolumeLimitDb, 75, 100);
         _safeVolumeEnabled = saved.SafeVolumeEnabled;
@@ -218,8 +226,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<ProtocolLogEntry> ProtocolLogs { get; } = [];
     public TouchGestureMapping TouchGestures { get; }
 
-    public IReadOnlyList<ButtonGestureAction> AvailableGestureActions { get; } = Enum.GetValues<ButtonGestureAction>();
+    public IReadOnlyList<ButtonGestureAction> AvailableGestureActions =>
+        Enum.GetValues<ButtonGestureAction>()
+            .Where(a => a != ButtonGestureAction.BassUpToggle || ActiveProfile.SupportsBassUp)
+            .ToList();
     public IReadOnlyList<int> AutoPowerOffOptions { get; } = [10, 30, 60, 90, 0];
+
+    public bool ShowSpatialOrBassUpCard => ActiveProfile.SupportsSpatialAudio || ActiveProfile.SupportsBassUp;
 
     public event Action? EqCurveVisualChanged;
 
@@ -238,8 +251,28 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     CaseBattery = value.DefaultCaseBattery;
                     ActiveFirmwareVersion = value.FirmwareVersion;
                 }
+
+                if (!value.SupportsBassUp && _bassUpEnabled)
+                {
+                    _bassUpEnabled = false;
+                    OnPropertyChanged(nameof(BassUpEnabled));
+                    EqCurveVisualChanged?.Invoke();
+                }
+                if (!value.SupportsGamingMode && _gamingMode)
+                {
+                    _gamingMode = false;
+                    OnPropertyChanged(nameof(GamingMode));
+                }
+                if (!value.SupportsSpatialAudio && _spatialAudio != SpatialAudioMode.Off)
+                {
+                    _spatialAudio = SpatialAudioMode.Off;
+                    OnPropertyChanged(nameof(SpatialAudio));
+                }
+
                 OnPropertyChanged(nameof(IsEarbuds));
                 OnPropertyChanged(nameof(BatterySummaryText));
+                OnPropertyChanged(nameof(ShowSpatialOrBassUpCard));
+                OnPropertyChanged(nameof(AvailableGestureActions));
                 PersistSettings();
                 AddSystemLog($"Switched active hardware profile to {value.DisplayName} ({value.ModelId})");
             }
@@ -344,6 +377,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             int clamped = Math.Clamp(value, 1, 5);
             if (SetProperty(ref _transparencyLevel, clamped))
             {
+                OnPropertyChanged(nameof(AmbientDescriptionText));
                 SendAmbientPacket();
                 PersistSettings();
             }
@@ -376,9 +410,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             AncSubMode.Outdoor => "Outdoor Mode • Balanced street & traffic noise reduction",
             _ => "Noise Cancellation Active"
         },
-        AmbientSoundMode.Transparency => TransparencySubMode == TransparencySubMode.VocalMode
-            ? $"Vocal Mode • Enhances nearby voices (Level {TransparencyLevel})"
-            : $"Fully Transparent • Hear surroundings clearly (Level {TransparencyLevel})",
+        AmbientSoundMode.Transparency => $"Custom Transparency Mode • Level {TransparencyLevel} of 5",
         _ => "Normal Mode • Ambient microphones disabled to maximize battery"
     };
 
@@ -490,6 +522,77 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 PersistSettings();
             }
         }
+    }
+
+    public bool PressOnceCycleAnc
+    {
+        get => _pressOnceCycleAnc;
+        set
+        {
+            if (SetProperty(ref _pressOnceCycleAnc, value))
+            {
+                SendNcButtonControlsPacket();
+                PersistSettings();
+            }
+        }
+    }
+
+    public bool PressOnceCycleNormal
+    {
+        get => _pressOnceCycleNormal;
+        set
+        {
+            if (SetProperty(ref _pressOnceCycleNormal, value))
+            {
+                SendNcButtonControlsPacket();
+                PersistSettings();
+            }
+        }
+    }
+
+    public bool PressOnceCycleTransparency
+    {
+        get => _pressOnceCycleTransparency;
+        set
+        {
+            if (SetProperty(ref _pressOnceCycleTransparency, value))
+            {
+                SendNcButtonControlsPacket();
+                PersistSettings();
+            }
+        }
+    }
+
+    public bool PressTwiceBassUp
+    {
+        get => _pressTwiceBassUp;
+        set
+        {
+            if (SetProperty(ref _pressTwiceBassUp, value))
+            {
+                SendNcButtonControlsPacket();
+                PersistSettings();
+            }
+        }
+    }
+
+    private void SendNcButtonControlsPacket()
+    {
+        var pkt = SoundcoreProtocol.BuildNcButtonControlsCommand(
+            PressOnceCycleAnc,
+            PressOnceCycleNormal,
+            PressOnceCycleTransparency,
+            PressTwiceBassUp);
+
+        var modes = new List<string>(3);
+        if (PressOnceCycleAnc) modes.Add("ANC");
+        if (PressOnceCycleNormal) modes.Add("Normal");
+        if (PressOnceCycleTransparency) modes.Add("Transparency");
+        string cycleLabel = modes.Count > 0 ? string.Join("/", modes) : "None";
+
+        _ = _bluetoothService.SendPacketAsync(
+            pkt,
+            $"Controls -> 1x:[{cycleLabel}] 2x:[BassUp {(PressTwiceBassUp ? "ON" : "OFF")}]");
     }
 
     public int AutoPowerOffMinutes
@@ -843,14 +946,27 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void SendAmbientPacket()
     {
-        var pkt = SoundcoreProtocol.BuildAmbientSoundCommand(AmbientMode, AncSubMode, AncLevel, TransparencySubMode);
-        _ = _bluetoothService.SendPacketAsync(pkt, $"Ambient -> {AmbientMode} / {AncSubMode} (L{AncLevel})");
+        var pkt = SoundcoreProtocol.BuildAmbientSoundCommand(
+            AmbientMode,
+            AncSubMode,
+            AncLevel,
+            TransparencySubMode,
+            TransparencyLevel);
+
+        string summary = AmbientMode switch
+        {
+            AmbientSoundMode.Transparency => $"Ambient -> Custom Transparency (L{TransparencyLevel})",
+            AmbientSoundMode.NoiseCancellation => $"Ambient -> Noise Cancellation / {AncSubMode} (L{AncLevel})",
+            _ => "Ambient -> Normal"
+        };
+        _ = _bluetoothService.SendPacketAsync(pkt, summary);
     }
 
     private void SendEqPacket()
     {
-        var pkt = SoundcoreProtocol.BuildEqualizerCommand(SelectedPreset.ProtocolPresetId, CurrentBandValues, BassUpEnabled);
-        _ = _bluetoothService.SendPacketAsync(pkt, $"EQ -> {SelectedPreset.Name}{(BassUpEnabled ? " + BassUp" : "")}");
+        bool bassUp = ActiveProfile.SupportsBassUp && BassUpEnabled;
+        var pkt = SoundcoreProtocol.BuildEqualizerCommand(SelectedPreset.ProtocolPresetId, CurrentBandValues, bassUp);
+        _ = _bluetoothService.SendPacketAsync(pkt, $"EQ -> {SelectedPreset.Name}{(bassUp ? " + BassUp" : "")}");
     }
 
     private void OnPacketLogged(ProtocolLogEntry entry)
@@ -952,6 +1068,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             GamingMode = GamingMode,
             TouchTone = TouchTone,
             VoicePrompt = VoicePrompt,
+            PressOnceCycleAnc = PressOnceCycleAnc,
+            PressOnceCycleNormal = PressOnceCycleNormal,
+            PressOnceCycleTransparency = PressOnceCycleTransparency,
+            PressTwiceBassUp = PressTwiceBassUp,
             AutoPowerOffMinutes = AutoPowerOffMinutes,
             SafeVolumeLimitDb = SafeVolumeLimitDb,
             SafeVolumeEnabled = SafeVolumeEnabled,
