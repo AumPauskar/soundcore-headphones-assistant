@@ -1,0 +1,35 @@
+# Building & Publishing
+
+## Automated GitHub Releases
+
+The GitHub Actions workflow at [`.github/workflows/release.yml`](../.github/workflows/release.yml) runs on `windows-latest` whenever:
+- A commit is pushed to `main`
+- A tag matching `v*` is pushed
+- The workflow is triggered manually via **Actions → Build and Release → Run workflow**
+
+### What the Pipeline Does
+1. Sets up `.NET 11.0.x` and restores `SoundcoreControl.csproj`.
+2. Builds `Release` with an automatically incremented version (`1.0.<run_number>` on `main` pushes, or the tag version on `v*` pushes).
+3. Runs `SoundcoreControl.exe --self-test` to validate packet framing, presets, P/Invoke marshaling, and WPF window startup.
+4. Publishes two `win-x64` packages:
+   - `SoundcoreControl-v<version>-win-x64-standalone.zip` (self-contained single-file executable, no .NET runtime install required)
+   - `SoundcoreControl-v<version>-win-x64.zip` (framework-dependent build)
+5. Creates a GitHub Release (`softprops/action-gh-release@v2`) with auto-generated release notes and attaches both `.zip` archives.
+
+---
+
+## Publishing Manually in Visual Studio
+
+### Standalone / Sideload `.exe`
+1. Right-click **SoundcoreControl** in Solution Explorer → **Publish...**.
+2. Choose **Folder** → **Next** → **Finish**.
+3. Click **Show all settings**, set **Deployment Mode** to **Self-contained** (or *Framework-dependent*) and **Target Runtime** to **`win-x64`**.
+4. Click **Save** → **Publish**.
+
+### Microsoft Store (`.msixupload`)
+1. Ensure the **Windows application development** workload is installed in Visual Studio Installer.
+2. Add a **Windows Application Packaging Project** (`.wapproj`) to `soundcore.slnx` and reference `SoundcoreControl` under **Applications**.
+3. Open `Package.appxmanifest` and enable the **Bluetooth** capability (`bluetooth`) along with Store visual assets.
+4. Right-click the packaging project → **Publish → Associate App with the Store...** to link your reserved Partner Center app.
+5. Right-click the packaging project → **Publish → Create App Packages... → Microsoft Store** → select **Release** (`x64`) → **Create** to generate the `.msixupload` package.
+6. In **Microsoft Partner Center**, upload the `.msixupload` (use **Visibility → Private audience** or **Package flights** for alpha tester groups).

@@ -41,6 +41,7 @@ packages/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+release-assets/
 
 # OS generated files
 Thumbs.db
