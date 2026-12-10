@@ -37,16 +37,10 @@ To run the built-in non-GUI verification suite (packet framing, checksums, prese
 
 > **Multipoint tip:** Soundcore headsets only allow **one** control app to hold the RFCOMM control socket at a time. If your headphones are simultaneously connected to your phone via Multipoint, close the official Soundcore mobile app on your phone and click **Connect** in Windows.
 
-## Supported Hardware Profiles
+## Supported Hardware Profiles (tested on only)
 
 Profiles in [`Models/DeviceModels.cs`](../Models/DeviceModels.cs):
 
 | Model ID | Model Name | Form Factor | Adaptive ANC | Scene ANC | Wind Noise Reduction | Spatial Audio | Wear Detection |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `A3035` | **Space One** | Over-ear | ✓ | — | ✓ | — | ✓ |
-| `A3040` | **Space Q45** | Over-ear | ✓ | — | ✓ | — | ✓ |
-| `A3028` | **Life Q30** | Over-ear | — | ✓ | — | — | — |
-| `A3027` | **Life Q35** | Over-ear | — | ✓ | — | — | ✓ |
-| `A3062` | **Space One Pro** | Over-ear | ✓ | — | ✓ | ✓ | ✓ |
-| `A3947` | **Liberty 4 NC** | Earbuds | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `A3936` | **Space A40** | Earbuds | ✓ | — | ✓ | — | — |
