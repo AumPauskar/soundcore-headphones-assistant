@@ -23,4 +23,4 @@ A native **C# / WPF** Windows desktop control center styled after the Soundcore 
 
 ## Automated Releases
 
-Every push to `main`, `v*` tag push, or manual workflow dispatch triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) on `windows-latest` to build, run `--self-test`, and publish `win-x64` standalone and framework-dependent `.zip` builds to **GitHub Releases**.
+Every push to `main`, `v*` tag push, or manual workflow dispatch triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) on `windows-latest` to build, run `--self-test`, and publish both a standalone `win-x64` **`.exe`** and a WiX **`.msi`** installer to **GitHub Releases**.

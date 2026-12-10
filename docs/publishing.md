@@ -11,10 +11,9 @@ The GitHub Actions workflow at [`.github/workflows/release.yml`](../.github/work
 1. Sets up `.NET 11.0.x` and restores `SoundcoreControl.csproj`.
 2. Builds `Release` with an automatically incremented version (`1.0.<run_number>` on `main` pushes, or the tag version on `v*` pushes).
 3. Runs `SoundcoreControl.exe --self-test` to validate packet framing, presets, P/Invoke marshaling, and WPF window startup.
-4. Publishes two `win-x64` packages:
-   - `SoundcoreControl-v<version>-win-x64-standalone.zip` (self-contained single-file executable, no .NET runtime install required)
-   - `SoundcoreControl-v<version>-win-x64.zip` (framework-dependent build)
-5. Creates a GitHub Release (`softprops/action-gh-release@v2`) with auto-generated release notes and attaches both `.zip` archives.
+4. Publishes a self-contained single-file `win-x64` executable (`SoundcoreControl-v<version>-win-x64.exe`).
+5. Builds a Windows Installer package (`SoundcoreControl-v<version>-win-x64.msi`) using [WiX Toolset](../installer/SoundcoreControl.wxs) that installs into `Program Files\Soundcore Control` and creates a Start Menu shortcut.
+6. Creates a GitHub Release (`softprops/action-gh-release@v2`) with auto-generated release notes and attaches both the `.exe` and `.msi` files.
 
 ---
 

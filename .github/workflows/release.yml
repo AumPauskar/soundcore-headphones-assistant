@@ -35,9 +35,14 @@ jobs:
             $version = "1.0.${{ github.run_number }}"
             $tag = "v$version"
           }
+          $msiVersion = ($version -split '[-+]')[0]
+          if ($msiVersion -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+            $msiVersion = "1.0.${{ github.run_number }}"
+          }
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          Write-Host "Release tag: $tag (version $version)"
+          "msi_version=$msiVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Release tag: $tag (version $version, MSI $msiVersion)"
 
       - name: Restore dependencies
         run: dotnet restore SoundcoreControl.csproj
@@ -54,21 +59,23 @@ jobs:
           }
           Remove-Item ".\bin\Release\net11.0-windows\protocol.log" -ErrorAction SilentlyContinue
 
-      - name: Publish standalone win-x64 package
+      - name: Publish standalone single-file exe (win-x64)
         run: |
-          dotnet publish SoundcoreControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.meta.outputs.version }} -o publish/win-x64-standalone
+          dotnet publish SoundcoreControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:Version=${{ steps.meta.outputs.version }} -o publish/win-x64-standalone
 
-      - name: Publish framework-dependent win-x64 package
-        run: |
-          dotnet publish SoundcoreControl.csproj -c Release -r win-x64 --self-contained false -p:Version=${{ steps.meta.outputs.version }} -o publish/win-x64-framework-dependent
+      - name: Install WiX Toolset CLI
+        run: dotnet tool install --global wix --version 5.*
 
-      - name: Archive release assets
+      - name: Prepare .exe and build .msi installer
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release-assets | Out-Null
           $ver = "${{ steps.meta.outputs.version }}"
-          Compress-Archive -Path "publish/win-x64-standalone/*" -DestinationPath "release-assets/SoundcoreControl-v$ver-win-x64-standalone.zip" -Force
-          Compress-Archive -Path "publish/win-x64-framework-dependent/*" -DestinationPath "release-assets/SoundcoreControl-v$ver-win-x64.zip" -Force
+          $msiVer = "${{ steps.meta.outputs.msi_version }}"
+          Copy-Item "publish/win-x64-standalone/SoundcoreControl.exe" "release-assets/SoundcoreControl-v$ver-win-x64.exe" -Force
+          $repoAbs = (Resolve-Path ".").Path
+          $publishAbs = (Resolve-Path "publish/win-x64-standalone").Path
+          wix build installer/SoundcoreControl.wxs -arch x64 -d ProductVersion=$msiVer -d RepoRoot="$repoAbs" -d PublishDir="$publishAbs" -o "release-assets/SoundcoreControl-v$ver-win-x64.msi"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -79,4 +86,5 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            release-assets/*.zip
+            release-assets/*.exe
+            release-assets/*.msi
