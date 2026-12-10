@@ -13,7 +13,13 @@
     <Version>1.0.0</Version>
     <Authors>Soundcore Control</Authors>
     <Description>Native Windows desktop control center for Soundcore headphones and earbuds</Description>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Content Include="Assets\soundcore_logo.svg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Remove="System.Drawing" />

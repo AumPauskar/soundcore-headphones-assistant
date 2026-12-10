@@ -102,25 +102,20 @@ public partial class MainWindow : Window
 
     private static Icon CreateSoundcoreTrayIcon()
     {
-        using var bmp = new Bitmap(32, 32);
-        using var g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Color.Transparent);
-
-        using var bgBrush = new LinearGradientBrush(
-            new System.Drawing.Point(0, 0),
-            new System.Drawing.Point(32, 32),
-            Color.FromArgb(0, 149, 255),
-            Color.FromArgb(0, 229, 255));
-        g.FillEllipse(bgBrush, 1, 1, 30, 30);
-
-        using var font = new Font("Segoe UI", 16, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-        using var textBrush = new SolidBrush(Color.FromArgb(6, 18, 30));
-        var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-        g.DrawString("S", font, textBrush, new RectangleF(0, 0, 32, 32), sf);
-
-        IntPtr hIcon = bmp.GetHicon();
-        return System.Drawing.Icon.FromHandle(hIcon);
+        try
+        {
+            var streamInfo = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"));
+            if (streamInfo is not null)
+            {
+                using var stream = streamInfo.Stream;
+                return new Icon(stream);
+            }
+        }
+        catch
+        {
+            // Fallback below.
+        }
+        return SystemIcons.Application;
     }
 
     private void EnableDarkTitleBar()
