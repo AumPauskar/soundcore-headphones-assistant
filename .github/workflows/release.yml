@@ -1,0 +1,82 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Determine release version and tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+            $version = $tag.TrimStart('v')
+          } else {
+            $version = "1.0.${{ github.run_number }}"
+            $tag = "v$version"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Release tag: $tag (version $version)"
+
+      - name: Restore dependencies
+        run: dotnet restore SoundcoreControl.csproj
+
+      - name: Build Release
+        run: dotnet build SoundcoreControl.csproj -c Release --no-restore -p:Version=${{ steps.meta.outputs.version }}
+
+      - name: Run self-test verification
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\bin\Release\net11.0-windows\SoundcoreControl.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            throw "Self-test failed with exit code $($p.ExitCode)"
+          }
+          Remove-Item ".\bin\Release\net11.0-windows\protocol.log" -ErrorAction SilentlyContinue
+
+      - name: Publish standalone win-x64 package
+        run: |
+          dotnet publish SoundcoreControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.meta.outputs.version }} -o publish/win-x64-standalone
+
+      - name: Publish framework-dependent win-x64 package
+        run: |
+          dotnet publish SoundcoreControl.csproj -c Release -r win-x64 --self-contained false -p:Version=${{ steps.meta.outputs.version }} -o publish/win-x64-framework-dependent
+
+      - name: Archive release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $ver = "${{ steps.meta.outputs.version }}"
+          Compress-Archive -Path "publish/win-x64-standalone/*" -DestinationPath "release-assets/SoundcoreControl-v$ver-win-x64-standalone.zip" -Force
+          Compress-Archive -Path "publish/win-x64-framework-dependent/*" -DestinationPath "release-assets/SoundcoreControl-v$ver-win-x64.zip" -Force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Soundcore Control ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/*.zip
