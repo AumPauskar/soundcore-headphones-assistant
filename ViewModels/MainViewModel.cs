@@ -56,6 +56,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private byte? _preferredEqCommand;
     private CancellationTokenSource? _eqDebounceCts;
     private CancellationTokenSource? _eqProbeCts;
+    private CancellationTokenSource? _eqStateVerificationCts;
+    private DateTime _lastEqPacketSentUtc = DateTime.MinValue;
 
     private SoundcoreDeviceProfile _activeProfile;
     private bool _hasManualProfileSelection;
@@ -855,24 +857,29 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void ResetEqToFlat()
     {
         _eqDebounceCts?.Cancel();
-        _isCustomCurveActive = true;
-
-        _suppressPresetSync = true;
-        foreach (var band in EqBands)
+        var flatPreset = EqPresets.FirstOrDefault(p => p.Id == "signature") ?? EqPresets[0];
+        if (!ReferenceEquals(SelectedPreset, flatPreset))
         {
-            band.SetSilent(0.0);
+            SelectedPreset = flatPreset;
         }
-        _suppressPresetSync = false;
-
-        if (SelectedPreset.IsCustom)
+        else
         {
-            Array.Fill(SelectedPreset.BandsDb, 0.0);
+            // If Signature was edited, restore its catalog curve and send its built-in
+            // preset ID instead of sending an all-zero custom (0xFF) EQ profile.
+            _isCustomCurveActive = false;
+            _suppressPresetSync = true;
+            for (int i = 0; i < EqBands.Count; i++)
+            {
+                EqBands[i].SetSilent(i < flatPreset.BandsDb.Length ? flatPreset.BandsDb[i] : 0.0);
+            }
+            _suppressPresetSync = false;
+
+            EqCurveVisualChanged?.Invoke();
+            SendEqPacket();
+            PersistSettings();
         }
 
-        EqCurveVisualChanged?.Invoke();
-        SendEqPacket();
-        StatusToast = "EQ reset to 0.0 dB flat";
-        PersistSettings();
+        StatusToast = "EQ reset to Soundcore Signature (flat)";
     }
 
     private void ToggleRingDevice()
@@ -1001,8 +1008,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void SendEqPacket()
     {
+        _lastEqPacketSentUtc = DateTime.UtcNow;
         bool bassUp = ActiveProfile.SupportsBassUp && BassUpEnabled;
-        int bandSlotCount = ActiveProfile.ModelId == "A3035" ? 9 : 8;
+        // Space One state readback and the mobile editor expose eight EQ bands.
+        int bandSlotCount = 8;
         ushort presetId = _isCustomCurveActive ? (ushort)0xFEFE : SelectedPreset.ProtocolPresetId;
         double[] bands = CurrentBandValues;
         string eqLabel = _isCustomCurveActive && !SelectedPreset.IsCustom
@@ -1018,8 +1027,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 bands,
                 bassUp,
                 isCustom);
-            string spaceOneSummary = $"EQ -> {eqLabel}{(bassUp ? " + BassUp" : "")} [{(isCustom ? "Custom" : $"0x{SelectedPreset.ProtocolPresetId:X4}")}] (03 87 Space One)";
-            _ = _bluetoothService.SendPacketAsync(spaceOnePacket, spaceOneSummary);
+            string spaceOneSummary = $"EQ -> {eqLabel}{(bassUp ? " + BassUp" : "")} [{(isCustom ? "Custom" : $"0x{SelectedPreset.ProtocolPresetId:X4}")}] (03 87 Space One mobile format)";
+            _ = SendSpaceOneEqAndVerifyAsync(spaceOnePacket, spaceOneSummary);
             return;
         }
 
@@ -1036,8 +1045,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // Space One/A3035 needs a ninth neutral slot after its eight audible EQ bands.
-        // Keep the fallback probe at the same profile-specific slot count.
+        // Probe the legacy DRC command first for other device profiles.
         var firstPkt = SoundcoreProtocol.BuildEqualizerWithDrcCommand(presetId, bands, bassUp, bandSlotCount);
         _ = _bluetoothService.SendPacketAsync(firstPkt, $"{summary} (02 83 {bandSlotCount}-slot DRC)");
 
@@ -1074,6 +1082,42 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     // Superseded or already acknowledged.
                 }
             });
+        }
+    }
+
+    private async Task SendSpaceOneEqAndVerifyAsync(byte[] packet, string summary)
+    {
+        _eqStateVerificationCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _eqStateVerificationCts = cts;
+
+        try
+        {
+            bool sent = await _bluetoothService.SendPacketAsync(packet, summary);
+            if (!sent || !IsLiveBluetoothConnected || cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            await Task.Delay(1200, cts.Token);
+            if (!cts.IsCancellationRequested && IsLiveBluetoothConnected)
+            {
+                await _bluetoothService.SendPacketAsync(
+                    SoundcoreProtocol.BuildGetStateRequest(),
+                    "Verify EQ State (Space One)");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer EQ edit will verify the latest curve instead.
+        }
+        finally
+        {
+            if (ReferenceEquals(_eqStateVerificationCts, cts))
+            {
+                _eqStateVerificationCts = null;
+            }
+            cts.Dispose();
         }
     }
 
@@ -1127,7 +1171,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _preferredEqCommand = snapshot.EqAcknowledgedCommand.Value;
                 _eqProbeCts?.Cancel();
             }
-            if (snapshot.EqBandsDb is { Length: 8 })
+            bool recentlyChangedEq = DateTime.UtcNow - _lastEqPacketSentUtc < TimeSpan.FromSeconds(3);
+            if (snapshot.EqBandsDb is { Length: 8 } && !recentlyChangedEq)
             {
                 _suppressPresetSync = true;
                 for (int i = 0; i < 8; i++)
@@ -1201,6 +1246,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _eqDebounceCts?.Dispose();
         _eqProbeCts?.Cancel();
         _eqProbeCts?.Dispose();
+        _eqStateVerificationCts?.Cancel();
+        _eqStateVerificationCts?.Dispose();
         _bluetoothService.Dispose();
     }
 }

@@ -145,14 +145,11 @@ public static class SoundcoreProtocol
 
     public static byte[] BuildSpaceOneEqualizerCommand(ushort presetId, double[] bandsDb, bool bassUp, bool isCustom)
     {
-        // Space One's captured EQ command is group 03 / command 87 with a 114-byte
-        // payload: ID, left/right bands, fixed device data, and two interleaved band blocks.
-        byte[] payload = new byte[114];
-        payload[0] = isCustom ? (byte)0xFF : (byte)(presetId & 0xFF);
-        if (!isCustom)
-        {
-            payload[1] = (byte)(presetId >> 8);
-        }
+        // Android's Space One RFCOMM capture uses a 53-byte payload (03 87, total
+        // packet length 0x3F), with one 8-band curve and an EQ-dependent tail.
+        byte[] payload = new byte[53];
+        payload[0] = isCustom ? (byte)0x7E : (byte)(presetId & 0xFF);
+        payload[1] = isCustom ? (byte)0x7E : (byte)(presetId >> 8);
 
         var encodedBands = new byte[8];
         for (int i = 0; i < encodedBands.Length; i++)
@@ -165,25 +162,39 @@ public static class SoundcoreProtocol
             encodedBands[i] = (byte)Math.Clamp(Math.Round(db * 10.0 + 120.0), 60, 180);
         }
 
-        // Left and right channel curves, each followed by a neutral padding band.
         encodedBands.CopyTo(payload, 4);
         payload[12] = 0x78;
-        encodedBands.CopyTo(payload, 14);
-        payload[22] = 0x78;
 
-        // Fixed 48-byte device block present in captured Space One EQ packets.
+        // Constant Space One data block captured from the Android Soundcore app.
         byte[] fixedDeviceBlock = Convert.FromHexString(
-            "0001007B7776788C9592963C3C7B7776788C9592963C3C69FA0964017B7776788C9592963C3C7B7776788C9592963C3C");
-        fixedDeviceBlock.CopyTo(payload, 24);
+            "50006E78787878783C3C3C3C7B7776788C9592963C3C7B7776788C");
+        fixedDeviceBlock.CopyTo(payload, 15);
 
-        // The firmware also stores two interleaved copies of each band value.
-        for (int i = 0; i < encodedBands.Length; i++)
+        // The Android app includes eight derived bytes after the fixed block.
+        // This linear transform is fitted to the 21 curve updates in the supplied
+        // HCI snoop capture. Inputs and outputs use 0x78 as neutral.
+        ReadOnlySpan<double> intercept = [110.592, 114.137, 112.916, 111.686, 113.613, 112.669, 112.843, 107.836];
+        double[,] transform =
         {
-            payload[72 + i * 2] = encodedBands[i];
-            payload[92 + i * 2] = encodedBands[i];
+            { 0.115, -0.053,  0.016, -0.012,  0.012, -0.005,  0.012, -0.007 },
+            {-0.056,  0.158, -0.062,  0.016, -0.006,  0.000, -0.002,  0.001 },
+            { 0.019, -0.074,  0.162, -0.065,  0.026, -0.015,  0.004,  0.003 },
+            {-0.009,  0.041, -0.079,  0.171, -0.075,  0.026,  0.004, -0.010 },
+            { 0.005, -0.015,  0.020, -0.077,  0.180, -0.072,  0.014, -0.001 },
+            {-0.003,  0.009, -0.015,  0.025, -0.068,  0.162, -0.057,  0.008 },
+            { 0.008, -0.015,  0.006, -0.004,  0.028, -0.077,  0.168, -0.053 },
+            { 0.001,  0.000,  0.002, -0.003, -0.003,  0.018, -0.065,  0.153 }
+        };
+        for (int output = 0; output < 8; output++)
+        {
+            double value = intercept[output];
+            for (int input = 0; input < 8; input++)
+            {
+                value += transform[output, input] * encodedBands[input];
+            }
+            payload[42 + output] = (byte)Math.Clamp(Math.Round(value), 0, 255);
         }
-        payload[88] = 0x78;
-        payload[108] = 0x78;
+        payload[50] = 0x78;
 
         return BuildPacket(0x03, 0x87, payload);
     }
@@ -337,7 +348,10 @@ public static class SoundcoreProtocol
                 FirmwareVersion = fw,
                 EqBandsDb = eqBands
             };
-            description = $"Device State Sync (Battery {batteryPct}%{(fw is not null ? $", FW {fw}" : "")})";
+            string eqDescription = eqBands is null
+                ? ""
+                : $", EQ [{string.Join(", ", eqBands.Select(b => b.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)))}] dB";
+            description = $"Device State Sync (Battery {batteryPct}%{(fw is not null ? $", FW {fw}" : "")}{eqDescription})";
             return true;
         }
 
@@ -359,7 +373,7 @@ public static class SoundcoreProtocol
                 EqBandsDb = parsedBands,
                 EqAcknowledgedCommand = cmd
             };
-            description = $"EQ Profile Acknowledged (02 {cmd:X2} OK)";
+            description = $"EQ Profile Acknowledged ({group:X2} {cmd:X2} OK)";
             return true;
         }
 
