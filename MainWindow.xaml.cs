@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using SoundcoreControl.Models;
+using SoundcoreControl.Services;
 using SoundcoreControl.ViewModels;
 
 namespace SoundcoreControl;
@@ -26,14 +27,22 @@ public partial class MainWindow : Window
         Closing += OnWindowClosing;
 
         _viewModel.EqCurveVisualChanged += SyncEqCanvases;
+        ThemeService.ThemeApplied += OnThemeApplied;
         StudioEqCanvas.BandDragged += OnCanvasBandDragged;
     }
 
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
-        EnableDarkTitleBar();
+        UpdateTitleBarTheme(ThemeService.IsCurrentlyLight);
         InitializeTrayIcon();
         SyncEqCanvases();
+    }
+
+    private void OnThemeApplied(bool isLight)
+    {
+        UpdateTitleBarTheme(isLight);
+        StudioEqCanvas.RefreshVisual();
+        HomeEqPreviewCanvas.RefreshVisual();
     }
 
     private void SyncEqCanvases()
@@ -94,6 +103,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        ThemeService.ThemeApplied -= OnThemeApplied;
         _trayIcon?.Dispose();
         _trayIcon = null;
         _viewModel.PersistSettings();
@@ -118,11 +128,11 @@ public partial class MainWindow : Window
         return SystemIcons.Application;
     }
 
-    private void EnableDarkTitleBar()
+    private void UpdateTitleBarTheme(bool isLight)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
-        int dark = 1;
+        int dark = isLight ? 0 : 1;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
     }
 

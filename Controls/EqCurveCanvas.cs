@@ -29,6 +29,12 @@ public sealed class EqCurveCanvas : FrameworkElement
         typeof(EqCurveCanvas),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty IsLightThemeProperty = DependencyProperty.Register(
+        nameof(IsLightTheme),
+        typeof(bool),
+        typeof(EqCurveCanvas),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public event Action<int, double>? BandDragged;
 
     private static readonly string[] Labels = ["100", "200", "400", "800", "1.6k", "3.2k", "6.4k", "12.8k"];
@@ -56,6 +62,12 @@ public sealed class EqCurveCanvas : FrameworkElement
     {
         get => (bool)GetValue(IsReadOnlyPreviewProperty);
         set => SetValue(IsReadOnlyPreviewProperty, value);
+    }
+
+    public bool IsLightTheme
+    {
+        get => (bool)GetValue(IsLightThemeProperty);
+        set => SetValue(IsLightThemeProperty, value);
     }
 
     public void RefreshVisual() => InvalidateVisual();
@@ -101,19 +113,21 @@ public sealed class EqCurveCanvas : FrameworkElement
         double w = right - left;
         double h = bottom - top;
 
+        bool light = IsLightTheme;
+
         if (!IsReadOnlyPreview)
         {
             // Background subtle rounded panel
             dc.DrawRoundedRectangle(
-                new SolidColorBrush(Color.FromRgb(18, 22, 31)),
-                new Pen(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), 1),
+                new SolidColorBrush(light ? Color.FromRgb(245, 248, 253) : Color.FromRgb(18, 22, 31)),
+                new Pen(new SolidColorBrush(light ? Color.FromArgb(45, 15, 23, 42) : Color.FromArgb(40, 255, 255, 255)), 1),
                 new Rect(0, 0, ActualWidth, ActualHeight),
                 14, 14);
 
             // Horizontal dB lines
-            var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), 1);
-            var zeroPen = new Pen(new SolidColorBrush(Color.FromArgb(65, 0, 180, 255)), 1) { DashStyle = DashStyles.Dash };
-            var labelBrush = new SolidColorBrush(Color.FromRgb(126, 138, 160));
+            var gridPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(26, 15, 23, 42) : Color.FromArgb(26, 255, 255, 255)), 1);
+            var zeroPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(95, 0, 149, 232) : Color.FromArgb(65, 0, 180, 255)), 1) { DashStyle = DashStyles.Dash };
+            var labelBrush = new SolidColorBrush(light ? Color.FromRgb(91, 103, 125) : Color.FromRgb(126, 138, 160));
             var typeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
             double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
@@ -140,7 +154,7 @@ public sealed class EqCurveCanvas : FrameworkElement
         else
         {
             double zeroY = top + 0.5 * h;
-            dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), 1), new Point(left, zeroY), new Point(right, zeroY));
+            dc.DrawLine(new Pen(new SolidColorBrush(light ? Color.FromArgb(40, 15, 23, 42) : Color.FromArgb(40, 255, 255, 255)), 1), new Point(left, zeroY), new Point(right, zeroY));
         }
 
         var pts = ComputePoints(values);
@@ -178,8 +192,10 @@ public sealed class EqCurveCanvas : FrameworkElement
                 }
 
                 dc.DrawEllipse(
-                    new SolidColorBrush(Color.FromRgb(14, 18, 28)),
-                    new Pen(new SolidColorBrush(active ? Color.FromRgb(0, 238, 255) : Color.FromRgb(0, 184, 255)), 2.5),
+                    new SolidColorBrush(light ? Color.FromRgb(255, 255, 255) : Color.FromRgb(14, 18, 28)),
+                    new Pen(new SolidColorBrush(active
+                        ? (light ? Color.FromRgb(0, 138, 216) : Color.FromRgb(0, 238, 255))
+                        : (light ? Color.FromRgb(0, 149, 232) : Color.FromRgb(0, 184, 255))), 2.5),
                     pts[i],
                     radius,
                     radius);

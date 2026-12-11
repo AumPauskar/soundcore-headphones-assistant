@@ -28,6 +28,7 @@ public sealed class PersistedAppSettings
     public int SafeVolumeLimitDb { get; set; } = 95;
     public bool SafeVolumeEnabled { get; set; }
     public bool MinimizeToTray { get; set; } = true;
+    public AppThemeMode ThemeMode { get; set; } = AppThemeMode.System;
     public TouchGestureMapping TouchGestures { get; set; } = new();
     public List<EqPreset> CustomPresets { get; set; } = [];
 }

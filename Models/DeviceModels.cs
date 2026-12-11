@@ -35,6 +35,13 @@ public enum DeviceFormFactor
     TrueWirelessEarbuds
 }
 
+public enum AppThemeMode
+{
+    System = 0,
+    Dark = 1,
+    Light = 2
+}
+
 public enum ButtonGestureAction
 {
     PlayPause,

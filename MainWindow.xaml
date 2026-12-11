@@ -10,8 +10,8 @@
         MinWidth="920"
         MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgDeepBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}"
+        Background="{DynamicResource BgDeepBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Grid>
@@ -22,7 +22,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- LEFT NAVIGATION RAIL -->
-        <Border Grid.Column="0" Background="#0F131B" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,1,0" Padding="16,20">
+        <Border Grid.Column="0" Background="{DynamicResource BgSidebarBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,1,0" Padding="16,20">
             <DockPanel>
                 <!-- Brand Header -->
                 <StackPanel DockPanel.Dock="Top" Margin="6,0,6,22">
@@ -33,27 +33,27 @@
                               Width="28" Height="28"
                               Margin="0,0,10,0"
                               VerticalAlignment="Center"/>
-                        <TextBlock Text="soundcore" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="soundcore" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock Text="WINDOWS DESKTOP CONTROL" FontSize="10" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondaryBrush}" Margin="38,2,0,0"/>
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="38,2,0,0"/>
                 </StackPanel>
 
-                <!-- Bottom Device Quick Pill & Protocol Inspector Toggle -->
+                <!-- Bottom Device Quick Pill, Theme Switch & Protocol Inspector Toggle -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="12">
+                    <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="14" Padding="12">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse Width="8" Height="8" Margin="0,0,7,0">
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
-                                            <Setter Property="Fill" Value="#FFB840"/>
+                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsBluetoothAudioDetected}" Value="True">
-                                                    <Setter Property="Fill" Value="{StaticResource CyanBrightBrush}"/>
+                                                    <Setter Property="Fill" Value="{DynamicResource CyanBrightBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsLiveBluetoothConnected}" Value="True">
-                                                    <Setter Property="Fill" Value="{StaticResource MintBrush}"/>
+                                                    <Setter Property="Fill" Value="{DynamicResource MintBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -63,23 +63,28 @@
                                            TextTrimming="CharacterEllipsis" MaxWidth="150"/>
                             </StackPanel>
                             <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="11.5"
-                                       Foreground="{StaticResource TextSecondaryBrush}" Margin="15,2,0,0"/>
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="15,2,0,0"/>
                         </StackPanel>
                     </Border>
 
-                    <ToggleButton IsChecked="{Binding IsProtocolDrawerOpen, Mode=TwoWay}" Margin="0,10,0,0" Cursor="Hand">
+                    <Button Content="{Binding ThemeModeButtonLabel}"
+                            Command="{Binding CycleThemeModeCommand}"
+                            Style="{StaticResource SubtlePillButton}"
+                            Margin="0,10,0,0" Padding="12,8" FontSize="12"/>
+
+                    <ToggleButton IsChecked="{Binding IsProtocolDrawerOpen, Mode=TwoWay}" Margin="0,8,0,0" Cursor="Hand">
                         <ToggleButton.Template>
                             <ControlTemplate TargetType="ToggleButton">
-                                <Border x:Name="Bd" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                                <Border x:Name="Bd" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                                         BorderThickness="1" CornerRadius="12" Padding="12,9">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock Text="RFCOMM Inspector" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="RFCOMM Inspector" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#122B3F"/>
-                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgChipSelectedBrush}"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource CyanBrush}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -127,7 +132,7 @@
             </Grid.RowDefinitions>
 
             <!-- Top Status Strip -->
-            <Border Grid.Row="0" Padding="26,14,26,10" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="#0D1017">
+            <Border Grid.Row="0" Padding="26,14,26,10" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Background="{DynamicResource BgTopBarBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -136,11 +141,11 @@
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="18" FontWeight="Bold"/>
-                        <Border Background="#16283B" BorderBrush="#1F4A6E" BorderThickness="1" CornerRadius="8" Padding="8,3" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding ActiveCodecLabel}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}"/>
+                        <Border Background="{DynamicResource BgBadgeBrush}" BorderBrush="{DynamicResource BorderBadgeBrush}" BorderThickness="1" CornerRadius="8" Padding="8,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ActiveCodecLabel}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanBrightBrush}"/>
                         </Border>
-                        <Border Background="{StaticResource BgSurfaceBrush}" CornerRadius="8" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}">
+                        <Border Background="{DynamicResource BgSurfaceBrush}" CornerRadius="8" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
                                 <Run Text="FW "/>
                                 <Run Text="{Binding ActiveFirmwareVersion, Mode=OneWay}"/>
                             </TextBlock>
@@ -148,7 +153,7 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StatusToast}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                        <TextBlock Text="{Binding StatusToast}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                                    VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="340" TextTrimming="CharacterEllipsis"/>
                         <Button Content="Scan Bluetooth" Style="{StaticResource SubtlePillButton}"
                                 Command="{Binding ScanBluetoothCommand}" Margin="0,0,8,0"/>
@@ -162,7 +167,7 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsRingingDevice}" Value="True">
                                                 <Setter Property="Text" Value="Stop Ringing"/>
-                                                <Setter Property="Foreground" Value="{StaticResource CyanBrightBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource CyanBrightBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -179,13 +184,7 @@
                 <StackPanel MaxWidth="920">
 
                     <!-- HERO DEVICE CARD -->
-                    <Border Style="{StaticResource SoundcoreCardStyle}" Margin="0,0,0,18">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#161C29" Offset="0"/>
-                                <GradientStop Color="#111520" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
+                    <Border Style="{StaticResource SoundcoreCardStyle}" Background="{DynamicResource BgHeroCardBrush}" Margin="0,0,0,18">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="170"/>
@@ -195,16 +194,17 @@
 
                             <controls:HeadphoneArtwork Grid.Column="0" Height="140" Width="155"
                                                        FormFactor="{Binding ActiveProfile.FormFactor}"
-                                                       AmbientMode="{Binding AmbientMode}"/>
+                                                       AmbientMode="{Binding AmbientMode}"
+                                                       IsLightTheme="{Binding IsLightTheme}"/>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
                                 <TextBlock Text="{Binding ActiveProfile.SeriesName}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{StaticResource CyanBrush}"/>
+                                           Foreground="{DynamicResource CyanBrush}"/>
                                 <TextBlock Text="{Binding ActiveProfile.DisplayName}" FontSize="26" FontWeight="Bold" Margin="0,2,0,8"/>
 
                                 <!-- Battery Row -->
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Border Background="#1B2231" CornerRadius="10" Padding="10,6" Margin="0,0,8,0">
+                                    <Border Background="{DynamicResource BgBatteryPillBrush}" CornerRadius="10" Padding="10,6" Margin="0,0,8,0">
                                         <StackPanel Orientation="Horizontal">
                                             <Ellipse Width="9" Height="9" Fill="{Binding LeftBattery, Converter={StaticResource BatteryColor}}" Margin="0,0,7,0"/>
                                             <TextBlock FontSize="12.5" FontWeight="SemiBold">
@@ -215,9 +215,9 @@
                                 </StackPanel>
 
                                 <TextBlock Text="{Binding AmbientDescriptionText}" FontSize="12.5"
-                                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
 
-                                <Border Background="#111927" BorderBrush="#1F344D" BorderThickness="1" CornerRadius="10"
+                                <Border Background="{DynamicResource BgBannerBrush}" BorderBrush="{DynamicResource BorderBannerBrush}" BorderThickness="1" CornerRadius="10"
                                         Padding="10,7" Margin="0,10,0,0">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Connect" Style="{StaticResource SubtlePillButton}"
@@ -227,10 +227,10 @@
                                                    TextWrapping="Wrap" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#FFB840"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsLiveBluetoothConnected}" Value="True">
-                                                            <Setter Property="Foreground" Value="{StaticResource MintBrush}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource MintBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -241,7 +241,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="190">
-                                <TextBlock Text="Headphone Model" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="Headphone Model" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox Style="{StaticResource DarkComboBox}"
                                           ItemsSource="{Binding DeviceCatalog}"
                                           SelectedItem="{Binding ActiveProfile, Mode=TwoWay}"
@@ -255,12 +255,12 @@
                         <StackPanel>
                             <Grid Margin="0,0,0,14">
                                 <TextBlock Text="Ambient Sound" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
-                                <TextBlock Text="Select noise isolation behavior" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                <TextBlock Text="Select noise isolation behavior" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
                             <!-- 3-Segment Soundcore Pill -->
-                            <Border Background="#0E121A" CornerRadius="16" Padding="5" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                            <Border Background="{DynamicResource BgWellBrush}" CornerRadius="16" Padding="5" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -291,7 +291,7 @@
                             <!-- ANC SUB-PANEL -->
                             <StackPanel Visibility="{Binding IsAncActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
                                 <TextBlock Text="Noise Cancellation Mode" FontSize="12.5" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
                                 <UniformGrid Columns="2" Margin="0,0,0,14">
                                     <RadioButton Style="{StaticResource SubModeChipRadio}" Margin="0,0,8,0" Content="Adaptive"
                                                  IsChecked="{Binding AncSubMode, Converter={StaticResource EqToBool}, ConverterParameter=Adaptive}"
@@ -302,7 +302,7 @@
                                 </UniformGrid>
 
                                 <!-- Manual ANC Level Slider -->
-                                <Border Background="#11151F" CornerRadius="12" Padding="14,10" Margin="0,0,0,10"
+                                <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="14,10" Margin="0,0,0,10"
                                         Visibility="{Binding IsManualAnc, Converter={StaticResource BoolToVis}}">
                                     <Grid>
                                         <Grid.RowDefinitions>
@@ -311,7 +311,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel Margin="0,0,0,4">
                                             <TextBlock Text="Manual ANC Strength" FontSize="12.5" FontWeight="SemiBold"/>
-                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}">
+                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource CyanBrightBrush}">
                                                 <Run Text="Level "/>
                                                 <Run Text="{Binding AncLevel, Mode=OneWay}"/>
                                                 <Run Text=" / 5"/>
@@ -324,7 +324,7 @@
                                 </Border>
 
                                 <!-- Wind Noise Reduction Toggle -->
-                                <Border Background="#11151F" CornerRadius="12" Padding="14,10"
+                                <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="14,10"
                                         Visibility="{Binding ActiveProfile.SupportsWindNoiseReduction, Converter={StaticResource BoolToVis}}">
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource SoundcoreToggleSwitch}"
@@ -332,7 +332,7 @@
                                         <StackPanel>
                                             <TextBlock Text="Wind Noise Reduction" FontSize="13" FontWeight="SemiBold"/>
                                             <TextBlock Text="Automatically suppresses wind buffeting on outer microphones" FontSize="11.5"
-                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -340,7 +340,7 @@
 
                             <!-- TRANSPARENCY SUB-PANEL -->
                             <StackPanel Visibility="{Binding IsTransparencyActive, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
-                                <Border Background="#11151F" CornerRadius="12" Padding="14,10">
+                                <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="14,10">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -348,7 +348,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel Margin="0,0,0,4">
                                             <TextBlock Text="Custom Transparency Mode" FontSize="12.5" FontWeight="SemiBold"/>
-                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource MintBrush}">
+                                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource MintBrush}">
                                                 <Run Text="Level "/>
                                                 <Run Text="{Binding TransparencyLevel, Mode=OneWay}"/>
                                                 <Run Text=" / 5"/>
@@ -363,7 +363,7 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- BOTTOM 2-COLUMN QUICK CARDS: SOUND EFFECTS PREVIEW & QUICK FEATURES -->
+                    <!-- BOTTOM 2-COLUMN QUICK CARDS: SOUND EFFECTS PREVIEW & CONTROLS -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.2*"/>
@@ -379,16 +379,17 @@
                                             Command="{Binding SwitchNavCommand}" CommandParameter="1"/>
                                     <StackPanel>
                                         <TextBlock Text="Sound Effects" FontSize="16" FontWeight="Bold"/>
-                                        <TextBlock FontSize="12.5" Foreground="{StaticResource CyanBrightBrush}" Margin="0,2,0,0">
+                                        <TextBlock FontSize="12.5" Foreground="{DynamicResource CyanBrightBrush}" Margin="0,2,0,0">
                                             <Run Text="Active: "/>
                                             <Run Text="{Binding SelectedPreset.Name, Mode=OneWay}"/>
                                         </TextBlock>
                                     </StackPanel>
                                 </DockPanel>
 
-                                <Border Background="#0E121A" CornerRadius="12" Padding="6" Height="112" Margin="0,4,0,10">
+                                <Border Background="{DynamicResource BgWellBrush}" CornerRadius="12" Padding="6" Height="112" Margin="0,4,0,10">
                                     <controls:EqCurveCanvas x:Name="HomeEqPreviewCanvas" IsReadOnlyPreview="True"
-                                                            BassUp="{Binding BassUpEnabled}"/>
+                                                            BassUp="{Binding BassUpEnabled}"
+                                                            IsLightTheme="{Binding IsLightTheme}"/>
                                 </Border>
 
                                 <DockPanel Visibility="{Binding ActiveProfile.SupportsBassUp, Converter={StaticResource BoolToVis}}">
@@ -396,7 +397,7 @@
                                               IsChecked="{Binding BassUpEnabled, Mode=TwoWay}"/>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="BassUp™ Boost" FontSize="13" FontWeight="SemiBold"/>
-                                        <TextBlock Text="Real-time low-frequency enhancement" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Real-time low-frequency enhancement" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </DockPanel>
                             </StackPanel>
@@ -413,16 +414,16 @@
                                               IsChecked="{Binding WearDetection, Mode=TwoWay}"/>
                                     <StackPanel>
                                         <TextBlock Text="Wearing Detection" FontSize="13" FontWeight="SemiBold"/>
-                                        <TextBlock Text="Auto-pause when removed" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Auto-pause when removed" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </DockPanel>
 
                                 <!-- Press Once: Cycle ANC / Normal / Transparency -->
-                                <Border Background="#11151F" CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
                                     <StackPanel>
                                         <TextBlock Text="Press Once" FontSize="13" FontWeight="SemiBold"/>
                                         <TextBlock Text="Cycle between selected ambient modes" FontSize="11"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,9"/>
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,9"/>
                                         <WrapPanel>
                                             <CheckBox Style="{StaticResource SoundcoreCheckBox}" Content="ANC"
                                                       IsChecked="{Binding PressOnceCycleAnc, Mode=TwoWay}" Margin="0,0,14,4"/>
@@ -440,7 +441,7 @@
                                               IsChecked="{Binding PressTwiceBassUp, Mode=TwoWay}"/>
                                     <StackPanel>
                                         <TextBlock Text="Press Twice" FontSize="13" FontWeight="SemiBold"/>
-                                        <TextBlock Text="BassUp On / Off" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="BassUp On / Off" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </DockPanel>
                             </StackPanel>
@@ -467,12 +468,13 @@
                                 <StackPanel>
                                     <TextBlock Text="8-Band Equalizer Studio" FontSize="18" FontWeight="Bold"/>
                                     <TextBlock Text="Drag points directly on the curve or fine-tune each frequency band (-6 dB to +6 dB)"
-                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
 
                             <controls:EqCurveCanvas x:Name="StudioEqCanvas" Height="210" Margin="0,0,0,16"
-                                                    BassUp="{Binding BassUpEnabled}"/>
+                                                    BassUp="{Binding BassUpEnabled}"
+                                                    IsLightTheme="{Binding IsLightTheme}"/>
 
                             <!-- Synchronized 8 Vertical Sliders -->
                             <ItemsControl ItemsSource="{Binding EqBands}">
@@ -485,26 +487,26 @@
                                     <DataTemplate>
                                         <StackPanel HorizontalAlignment="Center" Margin="2,0">
                                             <TextBlock Text="{Binding GainText}" FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource CyanBrightBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                                       Foreground="{DynamicResource CyanBrightBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                             <Slider Style="{StaticResource EqVerticalSlider}"
                                                     Value="{Binding GainDb, Mode=TwoWay}"/>
                                             <TextBlock Text="{Binding FrequencyLabel}" FontSize="11" FontWeight="Medium"
-                                                       Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
                             <!-- Save Custom EQ Bar -->
-                            <Border Background="#10141E" CornerRadius="12" Padding="12" Margin="0,16,0,0" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                            <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="12" Margin="0,16,0,0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBox Text="{Binding NewCustomPresetName, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="#181F2D" Foreground="{StaticResource TextPrimaryBrush}"
-                                             BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                             Background="{DynamicResource BgInputBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                             BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                                              Padding="10,7" FontSize="12.5" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
                                     <Button Grid.Column="1" Content="Save as Custom EQ" Style="{StaticResource CyanPillButton}"
                                             Command="{Binding SaveCustomPresetCommand}"/>
@@ -545,7 +547,7 @@
                                 <StackPanel>
                                     <TextBlock Text="BassUp™ Dynamic Boost" FontSize="15" FontWeight="Bold"/>
                                     <TextBlock Text="Adds +3 dB punch at 100Hz and +1.5 dB warmth at 200Hz"
-                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </DockPanel>
                         </Grid>
@@ -568,15 +570,15 @@
                                                 CommandParameter="{Binding}">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Chip" Background="{StaticResource BgSurfaceBrush}"
-                                                            BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                                    <Border x:Name="Chip" Background="{DynamicResource BgSurfaceBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                                                             CornerRadius="12" Padding="14,9">
                                                         <StackPanel>
                                                             <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
-                                                            <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                            <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                         </StackPanel>
                                                     </Border>
-                                                        <ControlTemplate.Triggers>
+                                                    <ControlTemplate.Triggers>
                                                         <DataTrigger Value="True">
                                                             <DataTrigger.Binding>
                                                                 <MultiBinding Converter="{StaticResource PresetActive}">
@@ -584,11 +586,11 @@
                                                                     <Binding Path="DataContext.SelectedPreset" RelativeSource="{RelativeSource AncestorType=Window}"/>
                                                                 </MultiBinding>
                                                             </DataTrigger.Binding>
-                                                            <Setter TargetName="Chip" Property="Background" Value="#122B3F"/>
-                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                                                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource BgChipSelectedBrush}"/>
+                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource CyanBrush}"/>
                                                         </DataTrigger>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Chip" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -622,17 +624,17 @@
                                 <StackPanel>
                                     <TextBlock Text="Windows Bluetooth Connection" FontSize="18" FontWeight="Bold"/>
                                     <TextBlock Text="Connect directly to paired Soundcore headphones over native Win32 Bluetooth RFCOMM/SPP"
-                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
 
                             <ListBox ItemsSource="{Binding DiscoveredDevices}"
                                      SelectedItem="{Binding SelectedBluetoothDevice, Mode=TwoWay}"
-                                     Background="#0E121A" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                                     Background="{DynamicResource BgWellBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                                      MaxHeight="190" Padding="4">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
-                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                         <Setter Property="Padding" Value="12,9"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
@@ -642,10 +644,10 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                                                         </Trigger>
                                                         <Trigger Property="IsSelected" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="#143148"/>
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgComboSelectedBrush}"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -657,10 +659,10 @@
                                     <DataTemplate>
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding StatusLabel}" FontSize="11.5"
-                                                       Foreground="{StaticResource CyanBrightBrush}" VerticalAlignment="Center"/>
+                                                       Foreground="{DynamicResource CyanBrightBrush}" VerticalAlignment="Center"/>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding FormattedAddress}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{Binding FormattedAddress}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </DataTemplate>
@@ -676,15 +678,15 @@
                             <ItemsControl ItemsSource="{Binding PairedHostDevices}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#10141E" CornerRadius="12" Padding="14,10" Margin="0,0,0,8">
+                                        <Border Background="{DynamicResource BgSubPanelBrush}" CornerRadius="12" Padding="14,10" Margin="0,0,0,8">
                                             <DockPanel>
-                                                <Border DockPanel.Dock="Right" Background="#133349" CornerRadius="8" Padding="8,4"
+                                                <Border DockPanel.Dock="Right" Background="{DynamicResource BgChipSelectedBrush}" CornerRadius="8" Padding="8,4"
                                                         Visibility="{Binding IsActiveAudio, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="Active Audio" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource CyanBrightBrush}"/>
+                                                    <TextBlock Text="Active Audio" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource CyanBrightBrush}"/>
                                                 </Border>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding DeviceName}" FontSize="13.5" FontWeight="SemiBold"/>
-                                                    <TextBlock Text="{Binding DeviceType}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    <TextBlock Text="{Binding DeviceType}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>
@@ -694,10 +696,31 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- POWER, SAFE VOLUME & TRAY -->
+                    <!-- APPEARANCE, POWER, SAFE VOLUME & TRAY -->
                     <Border Style="{StaticResource SoundcoreCardStyle}">
                         <StackPanel>
                             <TextBlock Text="Device Preferences" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                            <!-- Theme Mode Selector (System / Dark / Light) -->
+                            <StackPanel Margin="0,0,0,16">
+                                <TextBlock Text="App Theme" FontSize="13.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Follow Windows theme or lock Dark / Light mode" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,10"/>
+                                <Border Background="{DynamicResource BgWellBrush}" CornerRadius="14" Padding="4"
+                                        BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                                    <UniformGrid Columns="3">
+                                        <RadioButton Style="{StaticResource SegmentedPillRadio}" Content="System"
+                                                     IsChecked="{Binding ThemeMode, Converter={StaticResource EqToBool}, ConverterParameter=System}"
+                                                     Command="{Binding SetThemeModeCommand}" CommandParameter="{x:Static models:AppThemeMode.System}"/>
+                                        <RadioButton Style="{StaticResource SegmentedPillRadio}" Content="Dark"
+                                                     IsChecked="{Binding ThemeMode, Converter={StaticResource EqToBool}, ConverterParameter=Dark}"
+                                                     Command="{Binding SetThemeModeCommand}" CommandParameter="{x:Static models:AppThemeMode.Dark}"/>
+                                        <RadioButton Style="{StaticResource SegmentedPillRadio}" Content="Light"
+                                                     IsChecked="{Binding ThemeMode, Converter={StaticResource EqToBool}, ConverterParameter=Light}"
+                                                     Command="{Binding SetThemeModeCommand}" CommandParameter="{x:Static models:AppThemeMode.Light}"/>
+                                    </UniformGrid>
+                                </Border>
+                            </StackPanel>
 
                             <DockPanel Margin="0,0,0,16">
                                 <ComboBox DockPanel.Dock="Right" Width="130" Style="{StaticResource DarkComboBox}"
@@ -711,7 +734,7 @@
                                 </ComboBox>
                                 <StackPanel>
                                     <TextBlock Text="Auto Power Off" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Turn off headphones automatically when idle" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Turn off headphones automatically when idle" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </DockPanel>
 
@@ -720,7 +743,7 @@
                                           IsChecked="{Binding SafeVolumeEnabled, Mode=TwoWay}"/>
                                 <StackPanel>
                                     <TextBlock Text="Safe Volume Limiter" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
                                         <Run Text="Cap maximum output at "/>
                                         <Run Text="{Binding SafeVolumeLimitDb, Mode=OneWay}"/>
                                         <Run Text=" dB to protect hearing"/>
@@ -737,7 +760,7 @@
                                           IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"/>
                                 <StackPanel>
                                     <TextBlock Text="Minimize to Windows System Tray" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Keep quick ANC/EQ switcher accessible in the notification area" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Keep quick ANC/EQ switcher accessible in the notification area" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
@@ -747,7 +770,7 @@
         </Grid>
 
         <!-- RIGHT COLLAPSIBLE RFCOMM PROTOCOL INSPECTOR DRAWER -->
-        <Border Grid.Column="2" Width="310" Background="#0D1119" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1,0,0,0"
+        <Border Grid.Column="2" Width="310" Background="{DynamicResource BgInspectorBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1,0,0,0"
                 Padding="14" Visibility="{Binding IsProtocolDrawerOpen, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -759,7 +782,7 @@
                     </StackPanel>
                     <StackPanel>
                         <TextBlock Text="Protocol Inspector" FontSize="14" FontWeight="Bold"/>
-                        <TextBlock Text="Live Soundcore 08 EE frames" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Text="Live Soundcore 08 EE frames" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </DockPanel>
 
@@ -767,13 +790,13 @@
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#131924" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1"
+                            <Border Background="{DynamicResource BgInspectorItemBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                                     CornerRadius="10" Padding="9" Margin="0,0,0,7">
                                 <StackPanel>
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Timestamp, StringFormat=HH:mm:ss}"
-                                                   FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock FontSize="11" FontWeight="Bold" Foreground="{StaticResource CyanBrightBrush}">
+                                                   FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CyanBrightBrush}">
                                             <Run Text="["/>
                                             <Run Text="{Binding Direction, Mode=OneWay}"/>
                                             <Run Text="] "/>
@@ -781,7 +804,7 @@
                                         </TextBlock>
                                     </DockPanel>
                                     <TextBlock Text="{Binding HexPayload}" FontFamily="Consolas" FontSize="10.5"
-                                               Foreground="#9ED6FF" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Foreground="{DynamicResource HexTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                Visibility="{Binding HexPayload, Converter={StaticResource StrToVis}}"/>
                                 </StackPanel>
                             </Border>

@@ -82,6 +82,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _safeVolumeLimitDb;
     private bool _safeVolumeEnabled;
     private bool _minimizeToTray;
+    private AppThemeMode _themeMode;
     private bool _isRingingDevice;
     private bool _isScanningBluetooth;
     private bool _isLiveBluetoothConnected;
@@ -125,7 +126,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _safeVolumeLimitDb = Math.Clamp(saved.SafeVolumeLimitDb, 75, 100);
         _safeVolumeEnabled = saved.SafeVolumeEnabled;
         _minimizeToTray = saved.MinimizeToTray;
+        _themeMode = Enum.IsDefined(saved.ThemeMode) ? saved.ThemeMode : AppThemeMode.System;
         TouchGestures = saved.TouchGestures ?? new TouchGestureMapping();
+
+        ThemeService.ThemeApplied += OnServiceThemeApplied;
+        ThemeService.Initialize(_themeMode);
 
         _leftBattery = _activeProfile.DefaultLeftBattery;
         _rightBattery = _activeProfile.DefaultRightBattery;
@@ -218,6 +223,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 "Updated Left/Right Touch Gestures");
             StatusToast = "Touch gesture mappings saved";
             PersistSettings();
+        });
+        SetThemeModeCommand = new RelayCommand(p =>
+        {
+            if (p is AppThemeMode mode) ThemeMode = mode;
+        });
+        CycleThemeModeCommand = new RelayCommand(() =>
+        {
+            ThemeMode = ThemeMode switch
+            {
+                AppThemeMode.System => AppThemeMode.Dark,
+                AppThemeMode.Dark => AppThemeMode.Light,
+                _ => AppThemeMode.System
+            };
         });
 
         AddSystemLog($"Initialized Soundcore Control Center ({_activeProfile.DisplayName} Demo Profile)");
@@ -656,6 +674,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public AppThemeMode ThemeMode
+    {
+        get => _themeMode;
+        set
+        {
+            if (SetProperty(ref _themeMode, value))
+            {
+                ThemeService.ApplyTheme(value);
+                OnPropertyChanged(nameof(IsLightTheme));
+                OnPropertyChanged(nameof(ThemeModeButtonLabel));
+                PersistSettings();
+            }
+        }
+    }
+
+    public bool IsLightTheme => ThemeService.IsCurrentlyLight;
+    public string ThemeModeButtonLabel => $"Theme: {ThemeMode}";
+
+    private void OnServiceThemeApplied(bool _)
+    {
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(ThemeModeButtonLabel));
+    }
+
     public bool IsRingingDevice
     {
         get => _isRingingDevice;
@@ -771,6 +813,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand ClearLogsCommand { get; }
     public ICommand CopyLogsCommand { get; }
     public ICommand ApplyTouchControlsCommand { get; }
+    public ICommand SetThemeModeCommand { get; }
+    public ICommand CycleThemeModeCommand { get; }
 
     public void UpdateEqBandFromCurve(int bandIndex, double dbValue)
     {
@@ -1234,6 +1278,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             SafeVolumeLimitDb = SafeVolumeLimitDb,
             SafeVolumeEnabled = SafeVolumeEnabled,
             MinimizeToTray = MinimizeToTray,
+            ThemeMode = ThemeMode,
             TouchGestures = TouchGestures,
             CustomPresets = EqPresets.Where(p => p.IsCustom).Select(p => p.Clone()).ToList()
         };
@@ -1242,6 +1287,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        ThemeService.ThemeApplied -= OnServiceThemeApplied;
+        ThemeService.Shutdown();
         _eqDebounceCts?.Cancel();
         _eqDebounceCts?.Dispose();
         _eqProbeCts?.Cancel();

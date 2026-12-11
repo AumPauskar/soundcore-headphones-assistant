@@ -2,28 +2,47 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:conv="clr-namespace:SoundcoreControl.Converters">
 
-    <!-- Soundcore Brand Palette -->
-    <Color x:Key="ScBgDeep">#0B0D12</Color>
-    <Color x:Key="ScBgCard">#141822</Color>
-    <Color x:Key="ScBgSurface">#1C2230</Color>
-    <Color x:Key="ScBgHover">#242C3D</Color>
-    <Color x:Key="ScCyan">#00B4FF</Color>
-    <Color x:Key="ScCyanBright">#00E5FF</Color>
-    <Color x:Key="ScMint">#00D69B</Color>
-    <Color x:Key="ScTextPrimary">#F4F7FC</Color>
-    <Color x:Key="ScTextSecondary">#95A1B8</Color>
-    <Color x:Key="ScBorder">#232B3B</Color>
+    <!-- Soundcore Brand Palette (Dark defaults; swapped dynamically by ThemeService) -->
+    <SolidColorBrush x:Key="BgDeepBrush" Color="#0B0D12"/>
+    <SolidColorBrush x:Key="BgSidebarBrush" Color="#0F131B"/>
+    <SolidColorBrush x:Key="BgTopBarBrush" Color="#0D1017"/>
+    <SolidColorBrush x:Key="BgCardBrush" Color="#141822"/>
+    <LinearGradientBrush x:Key="BgHeroCardBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#161C29" Offset="0"/>
+        <GradientStop Color="#111520" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="BgSubPanelBrush" Color="#11151F"/>
+    <SolidColorBrush x:Key="BgWellBrush" Color="#0E121A"/>
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#1C2230"/>
+    <SolidColorBrush x:Key="BgHoverBrush" Color="#242C3D"/>
+    <SolidColorBrush x:Key="BgChipSelectedBrush" Color="#122B3F"/>
+    <SolidColorBrush x:Key="BgNavHoverBrush" Color="#19202E"/>
+    <SolidColorBrush x:Key="BgNavSelectedBrush" Color="#14293C"/>
+    <SolidColorBrush x:Key="BgBannerBrush" Color="#111927"/>
+    <SolidColorBrush x:Key="BorderBannerBrush" Color="#1F344D"/>
+    <SolidColorBrush x:Key="BgPopupBrush" Color="#181E2B"/>
+    <SolidColorBrush x:Key="BgComboSelectedBrush" Color="#143248"/>
+    <SolidColorBrush x:Key="BgBadgeBrush" Color="#16283B"/>
+    <SolidColorBrush x:Key="BorderBadgeBrush" Color="#1F4A6E"/>
+    <SolidColorBrush x:Key="BgBatteryPillBrush" Color="#1B2231"/>
+    <SolidColorBrush x:Key="BgInspectorBrush" Color="#0D1119"/>
+    <SolidColorBrush x:Key="BgInspectorItemBrush" Color="#131924"/>
+    <SolidColorBrush x:Key="BgInputBrush" Color="#181F2D"/>
+    <SolidColorBrush x:Key="BgSliderTrackBrush" Color="#22293A"/>
+    <SolidColorBrush x:Key="BgSliderThumbBrush" Color="#0B0F17"/>
+    <SolidColorBrush x:Key="BgToggleTrackOffBrush" Color="#283144"/>
+    <SolidColorBrush x:Key="BgToggleThumbOffBrush" Color="#C8D2E3"/>
+    <SolidColorBrush x:Key="BgCheckBoxOffBrush" Color="#0E121A"/>
+    <SolidColorBrush x:Key="BorderCheckBoxOffBrush" Color="#39445C"/>
 
-    <SolidColorBrush x:Key="BgDeepBrush" Color="{StaticResource ScBgDeep}"/>
-    <SolidColorBrush x:Key="BgCardBrush" Color="{StaticResource ScBgCard}"/>
-    <SolidColorBrush x:Key="BgSurfaceBrush" Color="{StaticResource ScBgSurface}"/>
-    <SolidColorBrush x:Key="BgHoverBrush" Color="{StaticResource ScBgHover}"/>
-    <SolidColorBrush x:Key="CyanBrush" Color="{StaticResource ScCyan}"/>
-    <SolidColorBrush x:Key="CyanBrightBrush" Color="{StaticResource ScCyanBright}"/>
-    <SolidColorBrush x:Key="MintBrush" Color="{StaticResource ScMint}"/>
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource ScTextPrimary}"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource ScTextSecondary}"/>
-    <SolidColorBrush x:Key="BorderBrushSubtle" Color="{StaticResource ScBorder}"/>
+    <SolidColorBrush x:Key="CyanBrush" Color="#00B4FF"/>
+    <SolidColorBrush x:Key="CyanBrightBrush" Color="#00E5FF"/>
+    <SolidColorBrush x:Key="MintBrush" Color="#00D69B"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFB840"/>
+    <SolidColorBrush x:Key="HexTextBrush" Color="#9ED6FF"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F7FC"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#95A1B8"/>
+    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#232B3B"/>
 
     <LinearGradientBrush x:Key="SoundcoreAccentGradient" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#0095FF" Offset="0"/>
@@ -44,8 +63,8 @@
 
     <!-- Card Container -->
     <Style x:Key="SoundcoreCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+        <Setter Property="Background" Value="{DynamicResource BgCardBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="18"/>
         <Setter Property="Padding" Value="20"/>
@@ -79,11 +98,11 @@
         </Setter>
     </Style>
 
-    <!-- Subtle Dark Pill Button -->
+    <!-- Subtle Pill Button -->
     <Style x:Key="SubtlePillButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+        <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="FontSize" Value="12.5"/>
@@ -102,7 +121,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -115,7 +134,7 @@
 
     <!-- Segmented Soundcore Mode Pill (RadioButton) -->
     <Style x:Key="SegmentedPillRadio" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -128,7 +147,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#1E2638"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource SoundcoreAccentGradient}"/>
@@ -142,9 +161,9 @@
 
     <!-- Soundcore Sub-mode Chip (RadioButton) -->
     <Style x:Key="SubModeChipRadio" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
         <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -162,12 +181,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#122B3F"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource CyanBrightBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgChipSelectedBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource CyanBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource CyanBrightBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -181,12 +200,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Border x:Name="Track" Width="46" Height="26" CornerRadius="13" Background="#283144" Padding="3">
-                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="#C8D2E3" HorizontalAlignment="Left"/>
+                    <Border x:Name="Track" Width="46" Height="26" CornerRadius="13" Background="{DynamicResource BgToggleTrackOffBrush}" Padding="3">
+                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{DynamicResource BgToggleThumbOffBrush}" HorizontalAlignment="Left"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource CyanBrush}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource CyanBrush}"/>
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="Thumb" Property="Fill" Value="#FFFFFF"/>
                         </Trigger>
@@ -198,7 +217,7 @@
 
     <!-- Soundcore Rounded CheckBox -->
     <Style x:Key="SoundcoreCheckBox" TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -207,10 +226,11 @@
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
-                                Background="#0E121A" BorderBrush="#39445C" BorderThickness="1.5"
+                                Background="{DynamicResource BgCheckBoxOffBrush}"
+                                BorderBrush="{DynamicResource BorderCheckBoxOffBrush}" BorderThickness="1.5"
                                 Margin="0,0,7,0" VerticalAlignment="Center">
                             <Path x:Name="CheckMark" Data="M 3.5 9 L 7.2 12.5 L 14.5 5"
-                                  Stroke="#06121E" StrokeThickness="2.2"
+                                  Stroke="#FFFFFF" StrokeThickness="2.2"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round" Visibility="Collapsed"/>
                         </Border>
@@ -218,11 +238,11 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CyanBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{StaticResource CyanBrush}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource CyanBrush}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CyanBrush}"/>
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -245,7 +265,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Width="28">
-                        <Border Width="4" CornerRadius="2" Background="#22293A" HorizontalAlignment="Center" Margin="0,6"/>
+                        <Border Width="4" CornerRadius="2" Background="{DynamicResource BgSliderTrackBrush}" HorizontalAlignment="Center" Margin="0,6"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Opacity="0" Focusable="False"/>
@@ -257,7 +277,7 @@
                                 <Thumb Width="16" Height="16" Cursor="SizeNS">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Ellipse Fill="#0B0F17" Stroke="{StaticResource CyanBrightBrush}" StrokeThickness="2.5"/>
+                                            <Ellipse Fill="{DynamicResource BgSliderThumbBrush}" Stroke="{DynamicResource CyanBrightBrush}" StrokeThickness="2.5"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -276,7 +296,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center">
-                        <Border Height="5" CornerRadius="2.5" Background="#22293A"/>
+                        <Border Height="5" CornerRadius="2.5" Background="{DynamicResource BgSliderTrackBrush}"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
@@ -294,7 +314,7 @@
                                 <Thumb Width="18" Height="18" Cursor="Hand">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Ellipse Fill="#FFFFFF" Stroke="{StaticResource CyanBrush}" StrokeThickness="2.5"/>
+                                            <Ellipse Fill="#FFFFFF" Stroke="{DynamicResource CyanBrush}" StrokeThickness="2.5"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -308,7 +328,7 @@
 
     <!-- Sidebar Navigation Item -->
     <Style x:Key="NavTabRadio" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -320,19 +340,19 @@
                     <Border x:Name="Bd" Background="Transparent" CornerRadius="13" Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Border x:Name="Indicator" Width="3.5" Height="18" CornerRadius="2"
-                                    Background="{StaticResource CyanBrightBrush}"
+                                    Background="{DynamicResource CyanBrightBrush}"
                                     HorizontalAlignment="Left" Visibility="Collapsed" Margin="-6,0,0,0"/>
                             <ContentPresenter VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#19202E"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgNavHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#14293C"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgNavSelectedBrush}"/>
                             <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
-                            <Setter Property="Foreground" Value="{StaticResource CyanBrightBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource CyanBrightBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -340,11 +360,11 @@
         </Setter>
     </Style>
 
-    <!-- Dark ComboBox -->
+    <!-- Theme-aware ComboBox -->
     <Style x:Key="DarkComboBox" TargetType="ComboBox">
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="FontSize" Value="12.5"/>
@@ -358,8 +378,8 @@
                                       ClickMode="Press">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="{StaticResource BgSurfaceBrush}"
-                                            BorderBrush="{StaticResource BorderBrushSubtle}"
+                                    <Border Background="{DynamicResource BgSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSubtle}"
                                             BorderThickness="1"
                                             CornerRadius="10"
                                             Padding="10,7">
@@ -369,7 +389,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <Path Grid.Column="1" Data="M 0 0 L 4.5 4.5 L 9 0"
-                                                  Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.6"
+                                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6"
                                                   VerticalAlignment="Center" Margin="8,0,2,0"/>
                                         </Grid>
                                     </Border>
@@ -384,7 +404,7 @@
                                           VerticalAlignment="Center"/>
                         <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
                             <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="240"
-                                    Background="#181E2B" BorderBrush="{StaticResource BorderBrushSubtle}"
+                                    Background="{DynamicResource BgPopupBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}"
                                     BorderThickness="1" CornerRadius="10" Margin="0,4,0,0" Padding="4">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel IsItemsHost="True"/>
@@ -398,7 +418,7 @@
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="ComboBoxItem">
-                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                     <Setter Property="Padding" Value="10,7"/>
                     <Setter Property="Template">
                         <Setter.Value>
@@ -408,10 +428,10 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHoverBrush}"/>
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#143248"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgComboSelectedBrush}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>

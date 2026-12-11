@@ -22,6 +22,12 @@ public sealed class HeadphoneArtwork : FrameworkElement
         typeof(HeadphoneArtwork),
         new FrameworkPropertyMetadata(AmbientSoundMode.NoiseCancellation, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty IsLightThemeProperty = DependencyProperty.Register(
+        nameof(IsLightTheme),
+        typeof(bool),
+        typeof(HeadphoneArtwork),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public DeviceFormFactor FormFactor
     {
         get => (DeviceFormFactor)GetValue(FormFactorProperty);
@@ -32,6 +38,12 @@ public sealed class HeadphoneArtwork : FrameworkElement
     {
         get => (AmbientSoundMode)GetValue(AmbientModeProperty);
         set => SetValue(AmbientModeProperty, value);
+    }
+
+    public bool IsLightTheme
+    {
+        get => (bool)GetValue(IsLightThemeProperty);
+        set => SetValue(IsLightThemeProperty, value);
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -68,28 +80,28 @@ public sealed class HeadphoneArtwork : FrameworkElement
 
         if (FormFactor == DeviceFormFactor.TrueWirelessEarbuds)
         {
-            DrawEarbuds(dc, cx, cy, scale);
+            DrawEarbuds(dc, cx, cy, scale, IsLightTheme);
         }
         else
         {
-            DrawOverEarHeadphones(dc, cx, cy, scale);
+            DrawOverEarHeadphones(dc, cx, cy, scale, IsLightTheme);
         }
     }
 
-    private static void DrawOverEarHeadphones(DrawingContext dc, double cx, double cy, double s)
+    private static void DrawOverEarHeadphones(DrawingContext dc, double cx, double cy, double s, bool light)
     {
         var metalBrush = new LinearGradientBrush(
-            Color.FromRgb(64, 74, 94),
-            Color.FromRgb(30, 36, 48),
+            light ? Color.FromRgb(105, 118, 140) : Color.FromRgb(64, 74, 94),
+            light ? Color.FromRgb(58, 68, 86) : Color.FromRgb(30, 36, 48),
             new Point(0, 0),
             new Point(1, 1));
         var cupBrush = new LinearGradientBrush(
-            Color.FromRgb(42, 48, 62),
-            Color.FromRgb(20, 24, 34),
+            light ? Color.FromRgb(75, 86, 106) : Color.FromRgb(42, 48, 62),
+            light ? Color.FromRgb(40, 48, 62) : Color.FromRgb(20, 24, 34),
             new Point(0, 0),
             new Point(1, 1));
         var accentBrush = new SolidColorBrush(Color.FromRgb(0, 190, 255));
-        var rimPen = new Pen(new SolidColorBrush(Color.FromArgb(95, 255, 255, 255)), 1.2);
+        var rimPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(95, 15, 23, 42) : Color.FromArgb(95, 255, 255, 255)), 1.2);
 
         // Headband arc
         var bandGeo = new PathGeometry();
@@ -119,14 +131,14 @@ public sealed class HeadphoneArtwork : FrameworkElement
         dc.DrawEllipse(null, new Pen(accentBrush, 1.8 * s), new Point(cx + 34 * s, cy + 9 * s), 4.5 * s, 7 * s);
     }
 
-    private static void DrawEarbuds(DrawingContext dc, double cx, double cy, double s)
+    private static void DrawEarbuds(DrawingContext dc, double cx, double cy, double s, bool light)
     {
         var bodyBrush = new LinearGradientBrush(
-            Color.FromRgb(56, 64, 82),
-            Color.FromRgb(22, 26, 36),
+            light ? Color.FromRgb(82, 94, 114) : Color.FromRgb(56, 64, 82),
+            light ? Color.FromRgb(40, 48, 64) : Color.FromRgb(22, 26, 36),
             new Point(0, 0),
             new Point(1, 1));
-        var rimPen = new Pen(new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), 1.2);
+        var rimPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(90, 15, 23, 42) : Color.FromArgb(90, 255, 255, 255)), 1.2);
         var cyanPen = new Pen(new SolidColorBrush(Color.FromRgb(0, 200, 255)), 1.6 * s);
 
         // Left bud + stem
