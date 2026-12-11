@@ -56,6 +56,7 @@
     <conv:StringNotEmptyToVisibilityConverter x:Key="StrToVis"/>
     <conv:PresetActiveConverter x:Key="PresetActive"/>
     <conv:EqualsToBoolConverter x:Key="EqToBool"/>
+    <conv:WindowWidthToColumnsConverter x:Key="EqPresetColumnsConverter" Breakpoint="1040" WideColumns="4" NarrowColumns="2"/>
     <conv:EqualsToVisibilityConverter x:Key="EqToVis"/>
     <conv:BatteryColorConverter x:Key="BatteryColor"/>
     <conv:AutoPowerOffLabelConverter x:Key="PowerOffLabel"/>

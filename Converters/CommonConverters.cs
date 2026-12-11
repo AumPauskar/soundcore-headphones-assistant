@@ -111,3 +111,20 @@ public sealed class GestureActionLabelConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+public sealed class WindowWidthToColumnsConverter : IValueConverter
+{
+    public double Breakpoint { get; set; } = 1040;
+    public int WideColumns { get; set; } = 4;
+    public int NarrowColumns { get; set; } = 2;
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is double width && width > 0)
+            return width < Breakpoint ? NarrowColumns : WideColumns;
+        return WideColumns;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
