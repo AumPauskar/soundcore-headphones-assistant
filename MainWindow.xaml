@@ -574,7 +574,7 @@
                                                             BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
                                                             CornerRadius="12" Padding="14,9">
                                                         <StackPanel>
-                                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                             <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                         </StackPanel>
                                                     </Border>
