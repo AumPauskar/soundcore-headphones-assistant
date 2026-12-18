@@ -17,6 +17,20 @@ The GitHub Actions workflow at [`.github/workflows/release.yml`](../.github/work
 
 ---
 
+## Publishing to Microsoft Store from VS Code (`.msix`)
+
+The repository includes the Store manifest at [`installer/msix/Package.appxmanifest`](../installer/msix/Package.appxmanifest), Store PNG logo tiles in [`installer/msix/Assets/`](../installer/msix/Assets/), and [`build-msix.ps1`](../build-msix.ps1).
+
+1. Open the VS Code terminal at the repository root and run:
+   ```powershell
+   .\build-msix.ps1
+   ```
+   *(Pass `-Version "1.0.1.0"` when bumping the Store package version; Microsoft Store requires the 4th segment to be `0`.)*
+2. This publishes a self-contained `win-x64` build and packs `dist\SoundcoreControl_<version>_x64.msix` using `makeappx.exe` from the Windows SDK.
+3. In **Microsoft Partner Center**, open your submission's **Packages** page and drag-and-drop `dist\SoundcoreControl_<version>_x64.msix` (or click **browse your files**). Microsoft Store signs the package automatically during certification.
+
+---
+
 ## Publishing Manually in Visual Studio
 
 ### Standalone / Sideload `.exe`
