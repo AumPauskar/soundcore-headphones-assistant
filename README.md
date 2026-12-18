@@ -20,6 +20,7 @@ A native **C# / WPF** Windows desktop control center styled after the Soundcore 
 - [Architecture](docs/architecture.md) — Project structure, Bluetooth I/O loop, custom WPF controls, and local storage
 - [Soundcore RFCOMM Protocol](docs/protocol.md) — Binary framing, UUIDs, Space One EQ (`03 87`), Ambient (`06 81`), and Inspector logs
 - [Building & Publishing](docs/publishing.md) — Automated GitHub Releases workflow and Visual Studio / Microsoft Store packaging
+- [Privacy Policy](docs/privacy.md) — Data handling, Bluetooth permissions, and local storage details
 
 ## Automated Releases
 
